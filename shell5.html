@@ -208,7 +208,7 @@ h3.sub,.pj-group h3,.cols h3{font:600 11.5px/1.3 var(--font);letter-spacing:.16e
 .mcr.blink .p-head .shut,.mcr.squint .p-head .shut{opacity:1}.mcr.blink .p-head img:first-child,.mcr.squint .p-head img:first-child{opacity:0}
 .masc{position:absolute;pointer-events:auto;z-index:3}
 .edu-b{position:relative}.m-owl{right:-170px;top:-30px;width:130px}@media (max-width:1300px){.m-owl{right:0;top:auto;bottom:-40px;width:100px}}
-.vhead .page{position:relative}.m-mouse{right:40px;bottom:-30px;width:150px}
+.vhead .inner{position:relative}.m-mouse{right:40px;bottom:-30px;width:150px}
 .frame{position:relative}.m-teddy{left:-70px;bottom:-24px;width:150px}
 .th,.fimg{position:relative;overflow:hidden}.th img,.fimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fig img{object-fit:contain;background:#fff}.th.pic,.tile .th.fig{height:auto;aspect-ratio:3/2}.fimg.pic,.fimg.fig{aspect-ratio:3/2}.glyph{display:grid;place-items:center;color:#7A3A64;font-size:30px}.glyph svg{width:1em;height:1em;opacity:.75}
 .g-imaging{background:radial-gradient(120% 120% at 30% 25%,#FBE3EE,#E7C6E2 55%,#CDB4E3)}.g-robotics{background:radial-gradient(120% 120% at 30% 25%,#E8F1E2,#C9DDC5 55%,#B4CDD6)}
@@ -384,6 +384,41 @@ h3.sub{font-size:16px;color:var(--accent-ink);margin:26px 0 4px}
 .interests span:not(.cw-h){font-size:15px}
 .interests span:not(.cw-h):not(:last-child)::after{content:"·";margin:0 9px;color:var(--accent-ink);opacity:.7}
 [data-mode="dark"] .foot,[data-mode="dark"] .foot a{text-shadow:0 0 6px rgba(22,20,48,.95),0 0 14px rgba(22,20,48,.8)}
+/* hero, staggered: the name sits top-left over the sky, the details step down to the right where the mountains are lower */
+@media (min-width:900px){
+  .hero .page{max-width:none!important;padding-inline:0}
+  .hero .inner{display:grid;grid-template-columns:1fr;margin-left:calc((100vw - min(792px,calc(74vw + 24px)))/2 + 12px)!important;width:calc(100% - ((100vw - min(792px,calc(74vw + 24px)))/2 + 12px) - 5vw)}
+  .hero .lede2{white-space:normal!important}
+  .hero h1{font-size:clamp(52px,5.6vw,84px)!important;margin:0!important;line-height:1}
+  .hero .hside{justify-self:end;width:min(430px,34vw);margin-top:clamp(14px,2.6vh,30px);margin-right:2vw}
+  .hero .hside .lede{font-size:clamp(17px,1.3vw,19.5px)}
+  .hero .hside .lede2{line-height:1.6}
+  .hero{padding-block-start:clamp(30px,6vh,64px)!important}
+}
+/* the scroll cue says what is below it, so nobody misses Education and Skills */
+.hero{min-height:calc(100svh - 54px - 120px)!important}
+.down{bottom:14px!important;flex-direction:row!important;gap:10px!important;font-style:normal!important;font-size:13px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--text)!important;padding:10px 18px!important;border-radius:999px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(60,40,90,.12);transition:transform .25s var(--ease)}
+.down:hover{transform:translateX(-50%) translateY(-2px)}
+.down i{width:9px!important;height:9px!important;margin-top:-4px}
+/* painted page mascots: small, shy, breathing gently; a little hop on hover */
+.vhead .inner{position:relative}
+.pm{position:absolute;display:block;pointer-events:auto;z-index:3;filter:drop-shadow(0 3px 4px rgba(60,40,90,.16))}
+.pm img{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:pm-breathe 4.2s ease-in-out infinite}
+.pm:hover img{animation:pm-hop .7s var(--ease)}
+.pm .pm-blink{position:absolute;inset:0;opacity:0;animation:pm-blink 6.5s steps(1) infinite}
+@keyframes pm-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+@keyframes pm-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}70%{transform:translateY(1px) scale(1.02,.98)}}
+@keyframes pm-blink{0%,93%{opacity:0}94%,97%{opacity:1}98%{opacity:0}}
+.m-mouse2{right:-34px;bottom:-10px;width:54px}
+.m-fox{right:-44px;bottom:-12px;width:68px}
+.m-owlg{right:-38px;bottom:-12px;width:60px}
+#home-edu{position:relative}
+.m-hedge{right:22px;top:-46px;width:62px}
+.m-mouse2,.m-fox,.m-owlg{bottom:-14px}@media (max-width:600px){.m-mouse2,.m-fox,.m-owlg{right:-8px;width:46px}.m-hedge{width:50px;top:-38px}}
+html.paused .pm img{animation:none}
+.down{white-space:nowrap}
+@media (max-width:600px){.down{font-size:11.5px!important;padding:9px 14px!important;letter-spacing:.06em}}
+@media (min-width:601px) and (max-width:899px){.hero h1{font-size:clamp(48px,8vw,64px)!important}.hero .lede{font-size:18px}.hero{padding-block-start:clamp(36px,5vh,60px)!important}}
 /* coursework: one key for upcoming courses instead of a tag on every line */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .lcol.cw{position:relative}
@@ -729,7 +764,7 @@ html.paused .rv,html.paused .rv-k>*{opacity:1!important;transform:none!important
 })();
 
 </script>
-<script>%%W_WORLD%%</script><script>%%W_LIFE%%</script><script>%%W_GLOW%%</script><script>%%W_SITE%%</script><script>%%W_FRONT%%</script><script>%%W_DEMO%%</script>
+<script>%%W_WORLD%%</script><script>%%W_LIFE%%</script><script>%%W_GLOW%%</script><script>%%W_SITE%%</script><script>%%W_FRONT%%</script><script>%%W_DEMO%%</script><script>%%W_NATURE%%</script>
 <script>
 %%MOTION%%
 </script>

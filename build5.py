@@ -55,6 +55,9 @@ def critter(i, sp, zone, x, lane):
     return (f'<div class="cr" data-sp="{sp}" data-gait="{m["gait"]}" data-zone="{zone}" data-x="{x}" data-lane="{lane}" data-size="{m["size"]}">'
             f'<div class="shd"></div><div class="flip"><div class="rig" style="aspect-ratio:{W_}/{H_}">{parts}</div></div></div>')
 critters = ''.join(critter(i, *c) for i, c in enumerate(CAST)) + ''.join(prop(*p) for p in PROPS)
+def pm(key, cls, blink=None):   # a painted mascot; an optional blink frame sits on top and flashes now and then
+    extra = f'<img class="pm-blink" src="%%PM:{blink}%%" alt="">' if blink else ''
+    return f'<span class="pm {cls}" aria-hidden="true"><img src="%%PM:{key}%%" alt="">{extra}</span>'
 def mascot(sp, cls):   # the little characters that keep each page company
     inner = critter(0, sp, 'page', 0, 0).replace('class="cr"', 'class="mcr"', 1)
     return f'<div class="masc {cls}" data-sp="{sp}" aria-hidden="true">{inner}</div>'
@@ -76,7 +79,7 @@ def rows(items, clip=False):
         out += f'<button type="button" class="showall" aria-expanded="false">Show all {len(items)}</button>'
     return out
 def head(title, intro, extra=''):
-    return f'<header class="vhead"><div class="page"><div class="inner"><h1>{esc(title)}</h1><p>{esc(intro)}</p></div>{extra}</div></header>'
+    return f'<header class="vhead"><div class="page"><div class="inner"><h1>{esc(title)}</h1><p>{esc(intro)}</p>{extra}</div></div></header>'
 def trio(p):
     return f'<div class="trio"><p>{esc(p["p"])}</p><p>{esc(p["d"])}</p>' + (f'<p class="res">{esc(p["r"])}</p>' if p.get("r") else '') + '</div>'
 def kicker(p): return f'{esc(C.AREA_NAME[p["a"]])} · {esc(p["y"])}'
@@ -157,9 +160,9 @@ edu = (f'<div class="edu"><div class="edu-top"><h3>Johns Hopkins University</h3>
        f'<p class="deg">{esc(C.EDU_DEGREE)} · {esc(C.EDU_DOUBLE)}</p><p class="more2">{esc(C.EDU_MORE)}</p></div>')
 home = f'''<section class="view" id="v-home">
 <header class="hero"><div class="page"><div class="inner"><h1>{esc(C.HELLO)} Mariam.</h1>
-<p class="lede">{esc(C.LEDE_MAIN)}</p><p class="lede2">{esc(C.LEDE_ONE)}</p><p class="go"><a class="btn hb" href="#work">See my research</a><a class="btn hb ghost" href="#cv">CV</a></p></div>
-<a class="down" href="#home-edu" aria-label="Scroll down"><i aria-hidden="true"></i></a></div></header>
-{sheet(f'<section class="block now" id="home-edu"><h2>Education</h2>{edu}<h2 class="h-roles" id="home-now">Current roles</h2><ul class="roles">{roles}</ul></section>{learning}')}
+<div class="hside"><p class="lede">{esc(C.LEDE_MAIN)}</p><p class="lede2">{esc(C.LEDE_ONE)}</p><p class="go"><a class="btn hb" href="#work">See my research</a><a class="btn hb ghost" href="#cv">CV</a></p></div></div>
+<a class="down" href="#home-edu"><span>Education, roles and skills</span><i aria-hidden="true"></i></a></div></header>
+{sheet(f'<section class="block now" id="home-edu">{pm("hedgehog-cap", "m-hedge")}<h2>Education</h2>{edu}<h2 class="h-roles" id="home-now">Current roles</h2><ul class="roles">{roles}</ul></section>{learning}')}
 </section>'''
 
 PJ = C.PROJECTS
@@ -181,7 +184,7 @@ for _g, _rows in C.MORE:
 M = dict(C.MORE)
 def xrows(items): return rows([(a, b, c) for a, b, c in items])
 idx = '<div class="idx" role="tablist" aria-label="Sections">' + ''.join(f'<button type="button" role="tab" id="t-{k}" aria-controls="w-{k}" aria-selected="{"true" if k == "feat" else "false"}" tabindex="{0 if k == "feat" else -1}">{t}</button>' for k, t in (('feat', 'Highlights'), ('exp', 'Research & Work'), ('proj', 'Projects'), ('pap', 'Publications'), ('awd', 'Awards'))) + '</div>'
-work = f'''<section class="view" id="v-work" hidden>{head("Experience", "Research, industry, leadership and projects.")}
+work = f'''<section class="view" id="v-work" hidden>{head("Experience", "Research, industry, leadership and projects.", pm("fox-lookup", "m-fox"))}
 {sheet(f'{idx}<section class="block wtab" role="tabpanel" aria-labelledby="t-feat" id="w-feat"><h2>Highlights</h2><div class="feats">{"".join(card(p) for p in feat)}</div></section><section class="block wtab" role="tabpanel" aria-labelledby="t-exp" id="w-exp" hidden><h2>Research &amp; Work</h2><h3 class="sub">Research</h3>{rows([(a, c, b) for a, b, c in C.LABS])}<h3 class="sub">Industry</h3>{xrows(M["Industry"])}<h3 class="sub">Leadership</h3>{xrows(M["Leadership"])}<h3 class="sub">Teaching</h3>{xrows(M["Teaching"])}</section><section class="block wtab" role="tabpanel" aria-labelledby="t-proj" id="w-proj" hidden><h2>Projects</h2>{"".join(pgroup(a) for a in C.AREA_NAME)}</section><section class="block wtab" role="tabpanel" aria-labelledby="t-pap" id="w-pap" hidden><h2>Publications</h2>{"".join(paper(p) for p in C.PAPERS)}<h3 class="sub">Conference abstracts</h3>{"".join(paper(p) for p in C.ABSTRACTS)}</section><section class="block split wtab" role="tabpanel" aria-labelledby="t-awd" id="w-awd" hidden><h2>Awards</h2>{xrows(M["Awards"])}</section>', '', True)}</section>'''
 research = ''
 
@@ -205,7 +208,7 @@ book = f'''<div class="bookwrap"><div class="book closed" id="book" tabindex="0"
 <span class="pgn l"></span><span class="pgn r"></span><div class="leaf"></div>
 <button type="button" class="fcover" id="bk-open" aria-label="Open the book"><span class="fc-front"><span class="fc-t">Essays<br>and poems</span><span class="fc-rule"></span><span class="fc-s">Mariam</span><span class="fc-open">Open</span></span><span class="fc-back"></span></button></div><img class="bk-bird" src="%%BIRD%%" alt=""></div>
 <div class="book-nav"><button type="button" id="bk-prev">{icon('arrow-left')}Back</button><span id="bk-lab"></span><button type="button" id="bk-next">Next{icon('arrow-right')}</button></div><div class="book-nav two"><button type="button" id="bk-toc">{icon('list-bullets')}Contents</button></div></div>'''
-writing = f'''<section class="view" id="v-writing" hidden>{head("Writing", "Essays and poems, written outside the lab.", mascot("mouse", "m-mouse"))}
+writing = f'''<section class="view" id="v-writing" hidden>{head("Writing", "Essays and poems, written outside the lab.", pm("mouse-books", "m-mouse2", "mouse-books-blink"))}
 {sheet(book, '', True)}</section>'''
 
 def group(title, items):
@@ -220,7 +223,7 @@ if (ROOT / 'cv.pdf').is_file():
                 '<object class="cv-frame" data="cv.pdf#view=FitH" type="application/pdf" aria-label="CV"><p>Your browser can\u2019t show the PDF here. <a href="cv.pdf">Open the CV</a>.</p></object></section>')
 else:
     cv_inner = (f'<section class="block cvbox"><p>A PDF copy is available on request.</p><p><a class="btn" href="mailto:{esc(C.EMAIL)}?subject=CV%20request">Request by email</a> <a class="btn" href="#work">View experience</a></p></section>')
-cv = f'''<section class="view" id="v-cv" hidden>{head("CV", "Education, research, publications and teaching.")}
+cv = f'''<section class="view" id="v-cv" hidden>{head("CV", "Education, research, publications and teaching.", pm("owl-glasses", "m-owlg"))}
 {sheet(cv_inner, '', True)}</section>'''
 
 def _bare(u): return re.sub(r'^https?://(www\.)?', '', u).rstrip('/')
@@ -259,14 +262,17 @@ rep['%%WORLD_PRELOAD%%'] = '\n'.join(
     f'<link rel="preload" as="image" href="{WMAP[key]}">' for key in first_world_assets
 )
 rep['%%FAVICON%%'] = WMAP['butterfly-open']
-rep['%%TEDDY%%'] = WMAP['teddy']
+rep['%%TEDDY%%'] = WMAP['teddy-wave']
 rep['%%KOALA%%'] = WMAP['koala']
 rep['%%BIRD%%'] = WMAP['enaga-perched']
+for _k in ('mouse-books', 'mouse-books-blink', 'hedgehog-cap', 'fox-lookup', 'owl-glasses'): rep[f'%%PM:{_k}%%'] = WMAP[_k]
 rep['%%BFLY%%'] = f'<img class="p-wingL" src="{WMAP["butterfly-open"]}" alt="" loading="eager" decoding="async">'
+NATURE_FILES = ('rover-mini', 'droid', 'signal-flower', 'balloons')   # painted pieces that live in the landscape
+NATURE = {k: f'nature/{k}.webp' for k in NATURE_FILES if (W5 / 'art' / 'nature' / f'{k}.webp').is_file()}
 PROP_FILES = {'helmet': 'antenna-helmet', 'glasses': 'glasses', 'laptop': 'laptop', 'hardhat': 'hardhat', 'neuron': 'neuron-balloon', 'coffee': 'coffee'}   # painted props for the hero animals
 PROPS = {k: f'props/{v}.png' for k, v in PROP_FILES.items() if (W5 / 'art' / 'props' / f'{v}.png').is_file()}
 page = (page.replace('%%W_WORLD%%', (W5 / 'world11.js').read_text()).replace('%%W_LIFE%%', (W5 / 'life11.js').read_text())
-            .replace('%%W_GLOW%%', (W5 / 'glow11.js').read_text()).replace('%%W_FRONT%%', (W5 / 'front.js').read_text()).replace('%%W_DEMO%%', 'window.__PROPS=' + json.dumps(PROPS) + ';' + (W5 / 'demo-props.js').read_text()).replace('%%W_SITE%%', (W5 / 'site.js').read_text().replace('%%WORLD_ASSETS%%', json.dumps(WMAP))))
+            .replace('%%W_GLOW%%', (W5 / 'glow11.js').read_text()).replace('%%W_FRONT%%', (W5 / 'front.js').read_text()).replace('%%W_DEMO%%', 'window.__PROPS=' + json.dumps(PROPS) + ';' + (W5 / 'demo-props.js').read_text()).replace('%%W_NATURE%%', 'window.__NATURE=' + json.dumps(NATURE) + ';' + (W5 / 'nature.js').read_text()).replace('%%W_SITE%%', (W5 / 'site.js').read_text().replace('%%WORLD_ASSETS%%', json.dumps(WMAP))))
 for _ in range(2):
     for k, v in rep.items(): page = page.replace(k, v)
 def image_hints(match):
@@ -324,6 +330,9 @@ if site_url: page = page.replace('<meta property="og:type"', f'<meta property="o
 if (ROOT / 'og.jpg').is_file(): shutil.copyfile(ROOT / 'og.jpg', out / 'og.jpg')
 if (ROOT / 'cv.pdf').is_file(): shutil.copyfile(ROOT / 'cv.pdf', out / 'cv.pdf')
 if (ROOT / 'resume.pdf').is_file(): shutil.copyfile(ROOT / 'resume.pdf', out / 'resume.pdf')
+if NATURE:
+    (out / 'nature').mkdir(exist_ok=True)
+    for v in NATURE.values(): shutil.copyfile(W5 / 'art' / v, out / v)
 if PROPS:
     (out / 'props').mkdir(exist_ok=True)
     for v in PROPS.values(): shutil.copyfile(W5 / 'art' / v, out / v)

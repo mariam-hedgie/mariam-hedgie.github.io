@@ -58,11 +58,11 @@
     // which animal wears what; dx/dy are fractions of the animal's drawn width, measured from its feet
     // which animal wears what, placed against the animal's drawn outline (bbox): hx = how far toward its face, top = offset in heights, w = width in body widths
     var WEAR={
-      penguin:[{p:'helmet',vb:[52,46],w:.72,hx:.52,top:-.3,min:24}],
-      fox:[{p:'glasses',vb:[38,20],w:.32,hx:.86,top:.14,min:18},{p:'laptop',vb:[48,32],w:.42,hx:1.25,top:.62,min:26}],
+      penguin:[{p:'helmet',vb:[52,46],w:.66,hx:.56,top:-.04,min:22}],
+      fox:[{p:'glasses',vb:[38,20],w:.32,hx:.86,top:.14,min:18},{p:'laptop',vb:[48,32],w:.3,hx:1.1,top:.8,min:18}],
       'polarbear-walk':[{p:'hardhat',vb:[48,32],w:.36,hx:.82,top:-.2,min:24}],
-      redpanda:[{p:'coffee',vb:[40,46],w:.22,hx:.95,top:.42,min:14}],
-      hedgehog:[{p:'neuron',vb:[42,62],w:.55,hx:.05,top:-1.2,min:26}]
+      redpanda:[{p:'coffee',vb:[40,46],w:.25,hx:.95,top:.4,min:14}],
+      hedgehog:[{p:'neuron',vb:[42,62],w:.42,hx:.2,top:-.95,min:22}]
     };
     var made=new Map(),seen=new Map();
     var tryHook=setInterval(function(){
