@@ -194,7 +194,7 @@
       "t": "Fast Tile Stitching for Large Microscope Scans",
       "p": "A microscope captures a large scan as many small tiles that must be joined without seams.",
       "d": "I rebuilt stitching in Etaluma's open-source microscope software to use recorded stage positions plus image registration: a fast FFT phase-correlation preview and a slower, more careful NCC mode.",
-      "r": "Up to 16 times faster on real tile sets with the fast mode. Merged into the 4.0 beta.",
+      "r": "Up to 16 times faster than the previous LumaViewPro stitcher on real tile sets. Merged into the 4.0 beta.",
       "l": [
         [
           "GitHub",
@@ -212,7 +212,7 @@
       "t": "Explainable Deep Learning for Real-Time Conjunctivitis Screening via Webcam",
       "p": "Pink eye is easy to screen for, but a visit is not always possible.",
       "d": "I built a web app that screens a webcam or phone photo and shows which part of the image led to its answer.",
-      "r": "0.99 AUC in five-fold cross-validation. Presented at BMES 2025.",
+      "r": "0.986 AUC in five-fold cross-validation on 1,295 eye images. Presented at BMES 2025.",
       "l": [
         [
           "Demo",
@@ -246,14 +246,14 @@
     },
     {
       "n": "Rover navigation",
-      "s": "Visual-inertial localization for a Mars rover",
+      "s": "Autonomous navigation for a Mars rover",
       "y": "2026",
       "a": "robotics",
       "wip": true,
-      "t": "Visual-Inertial Localization and GPS Navigation for a Mars Rover",
+      "t": "Autonomous Navigation for a Mars Rover",
       "p": "The Johns Hopkins Mars rover must know where it is and drive to a GPS target with no human help.",
-      "d": "A ROS 2 workspace that fuses ZED stereo visual odometry and an IMU in a local EKF, adds GPS through a global EKF, and feeds Nav2, which plans around obstacles from the camera's point cloud. I built the localization stack and its tests.",
-      "r": "Localization is tested in simulation under sensor noise, delay and dropout.",
+      "d": "A ROS 2 workspace that fuses ZED stereo visual odometry and an IMU in a local EKF, adds GPS through a global EKF, and feeds Nav2, which plans around obstacles from the camera's point cloud. I built software for the team's autonomous navigation.",
+      "r": "The navigation stack is tested in simulation under sensor noise, delay and dropout.",
       "l": [
         [
           "GitHub",
@@ -304,7 +304,7 @@
       "s": "Live signal-quality monitoring for neural recordings",
       "t": "NeuroStream: Real-Time Signal-Quality Monitoring for Multi-Channel Neural Data",
       "p": "Neural recordings fail quietly: a channel drops out, picks up 60 Hz line noise or clips, and the problem is found only after the session.",
-      "d": "I built a Flask service that streams simulated multi-channel neural data, scores each channel in sliding windows (RMS, peak-to-peak, dropout fraction, line-noise ratio) and labels it good, degraded or bad. A live dashboard plots the signals and logs every incident with its duration and likely cause.",
+      "d": "I built a Flask service that streams simulated 4-channel EEG at 256 Hz (or replays the BNCI 2014-001 recordings), scores each channel in sliding windows (RMS, peak-to-peak, dropout fraction, line-noise ratio) and labels it good, degraded or bad. A live dashboard plots the signals and logs every incident with its duration and likely cause.",
       "r": "Each problem is caught as it happens, timestamped and exportable as CSV or JSON.",
       "y": "2026",
       "a": "neuro",
@@ -387,7 +387,7 @@
     },
     {
       "t": "Investigating Optimal Surgical Vision-Language Model Retrieval Infrastructure",
-      "m": "Second author on the manuscript.",
+      "m": "Second author. Manuscript written for a MICCAI 2026 workshop.",
       "l": [
         [
           "GitHub",
@@ -453,6 +453,7 @@
     "My research is computer vision and machine learning for two places: the operating room and the brain. Right now I build simulation tools for surgical robots at the SMARTS Lab, and I study closed-loop brain stimulation at the Functional Neurosurgery Lab.",
     "Before that I worked on surgical video understanding at the ARCADE Lab, on chest X-ray models with the AI in Digital Health Lab at IIT Bombay, and on microscopy software at Etaluma.",
     "I lead the Johns Hopkins Mars Rover Team as president.",
+    "I am always glad to hear about internships, research positions and collaborations in surgical robotics, medical imaging and neural engineering.",
     "Away from work, I play tennis, run, read and write."
   ],
   "EDU_DEGREE": "B.S. in Biomedical Engineering, Neuroengineering focus",
@@ -656,7 +657,7 @@
       "t": "AI Imaging Engineering Intern, Etaluma",
       "p": "Etaluma's microscope users need raw images turned into usable results: tiles stitched into one scan, images cleaned up, and cells measured.",
       "d": "I conceived and built LumaQuant Pro, a desktop tool (napari, U-Net segmentation, deconvolution and Noise2Void denoising) that restores, segments and measures cells and exports a report. In the open-source LumaViewPro, I rebuilt tile stitching around stage-position-aware overlap registration with FFT and NCC modes, and added a Quick Enhance workflow, each with tests.",
-      "r": "Stitching ran up to 16 times faster on real tile sets in the fast mode, and my stitching and enhancement work was merged into the LumaViewPro 4.0 beta.",
+      "r": "Stitching ran up to 16 times faster than the previous LumaViewPro stitcher on real tile sets, and my stitching and enhancement work was merged into the LumaViewPro 4.0 beta.",
       "l": [
         [
           "LumaViewPro",
@@ -682,8 +683,8 @@
     "Johns Hopkins Mars Rover Team": {
       "t": "President and Software Engineer, Johns Hopkins Mars Rover Team",
       "p": "The team builds a rover for the University Rover Challenge that must localize itself, drive to GPS targets and type on a keyboard with its arm without human help.",
-      "d": "As president I lead the team and coordinate software across subteams. I built the localization stack in ROS 2 (visual odometry from a ZED stereo camera and an IMU in a local EKF, GPS through a global EKF) with simulated sensors and tests, and wrote work plans for the autonomous navigation subteam. I also worked on keyboard key detection for the arm.",
-      "r": "Delivered a localization stack plus a test suite that checks sensor fusion under simulated noise, delay and dropout.",
+      "d": "As president I lead the team and coordinate software across subteams. I built software for autonomous navigation in ROS 2 and wrote work plans for the autonomous navigation subteam. I also trained the YOLOv8 keyboard-key detector for the arm's typing task.",
+      "r": "Autonomous navigation software tested in simulation, and a keyboard-key detector that works on the competition keyboard.",
       "l": [
         [
           "Navigation",
