@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found · Mariam</title>
+<link rel="icon" type="image/webp" href="%%FAVICON_DATA%%">
+<style>
+  :root{color-scheme:light dark;--ink:#30263e;--muted:#61566d;--paper:#fbf5fc;--wash:#e0d9ee;--link:#743052}
+  @media (prefers-color-scheme:dark){:root{--ink:#fff1ff;--muted:#dacde4;--paper:#30263e;--wash:#1d1b38;--link:#ffc1dd}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;color:var(--ink);background:radial-gradient(ellipse at 70% 10%,var(--paper),var(--wash));font:16px/1.6 system-ui,sans-serif}
+  main{width:min(100%,420px)}
+  .eyebrow,a{font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;font-weight:650}
+  .eyebrow,p{color:var(--muted)}
+  h1{margin:0;font:500 clamp(38px,8vw,58px)/1.04 Georgia,serif}
+  a{display:inline-flex;min-height:44px;align-items:center;color:var(--link);text-underline-offset:4px}
+  a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">404</p>
+<h1>Page not found</h1>
+<p>This page may have moved. You can find the portfolio from Home.</p>
+<a href="./" id="home-link">Back to Home</a>
+</main>
+<script>
+  // GitHub Pages serves this file at the requested URL on the portfolio's root domain.
+  if (!location.pathname.endsWith('/404.html')) {
+    const segments = location.pathname.split('/').filter(Boolean).length;
+    const depth = location.pathname.endsWith('/') ? segments : segments - 1;
+    document.getElementById('home-link').href = '../'.repeat(Math.max(0, depth)) || './';
+  }
+</script>
+</body>
+</html>

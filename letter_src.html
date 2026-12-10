@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Write to Mariam: letter form test</title>
+<style>
+@font-face{font-family:Fraunces;src:url(data:font/woff2;base64,%%FONT_H%%) format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:Figtree;src:url(data:font/woff2;base64,%%FONT_B%%) format('woff2');font-weight:300 900}
+:root{--ink:#2E2733;--muted:#6E6475;--rose:#B8467A;--rose-ink:#93305F;--plum:#4A2B4F;--err:#B3264F;--paper:#FFF9F2;--rule:rgba(120,90,130,.3);
+  --fs:21px;--row:52px;--nrow:44px;--off:0px;--noff:0px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font:17px/1.6 Figtree,system-ui,sans-serif;color:var(--ink)}
+body{background:url(%%MEADOW%%) center/cover fixed;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(251,247,246,.4),rgba(251,247,246,.15))}
+main{position:relative;max-width:720px;margin:0 auto;padding:9vh 24px 12vh}
+h1{font:600 clamp(36px,4.6vw,54px)/1.08 Fraunces,serif;margin:0 0 8px}
+.sub{margin:0 0 30px;color:var(--muted);max-width:46ch}
+.sheet{position:relative;background:var(--paper);border-radius:6px 10px 8px 6px;padding:40px 48px 30px 64px;
+  box-shadow:0 1px 1px rgba(70,40,90,.06),0 4px 10px -4px rgba(70,40,90,.12),0 22px 44px -24px rgba(70,40,90,.4)}
+.sheet::before{content:"";position:absolute;left:40px;top:0;bottom:0;width:1.5px;background:rgba(214,120,150,.35)}
+/* each sentence carries its own ruled lines. The script measures where the blanks' underlines fall in this browser and puts the rule there. */
+.letter{font:400 var(--fs)/var(--row) Fraunces,serif}
+.letter p{margin:0;background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--row) - 1.5px),var(--rule) calc(var(--row) - 1.5px) var(--row));background-position:0 var(--off)}
+.blank{position:relative;display:inline-block;max-width:100%;vertical-align:baseline}
+.blank input,.blank select{font:italic 400 var(--fs)/1.15 Fraunces,serif;color:var(--rose-ink);background:transparent;border:0;border-radius:4px 4px 0 0;
+  padding:0 6px;margin:0 2px;outline:none;min-width:4ch;max-width:100%;vertical-align:baseline;min-height:30px;
+  box-shadow:inset 0 -2px 0 var(--rose);transition:box-shadow .2s,background-color .2s}
+.blank select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:24px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2393305F' stroke-width='1.8' fill='none'/%3E%3C/svg%3E") right 6px center no-repeat}
+::placeholder{color:var(--muted);opacity:1}
+.blank input:focus,.blank select:focus{background-color:rgba(246,196,216,.3)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--plum)!important;outline-offset:1px;border-radius:4px}
+/* the caption under each blank: its label, or its error */
+.cap{position:absolute;left:8px;top:calc(100% + 6px);font:600 12px/1.2 Figtree,sans-serif;letter-spacing:.02em;color:var(--muted);white-space:nowrap;pointer-events:none}
+.cap .err{display:none;color:var(--err)}
+.cap label,.ncap label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.bad .cap .err{display:inline;background:var(--paper);padding:1px 4px;border-radius:3px}
+.bad input,.bad select{box-shadow:inset 0 -2.5px 0 var(--err)}
+/* the note has its own, tighter ruled lines */
+.note{display:block;margin:0 0 6px}
+.note textarea{display:block;width:100%;min-height:calc(var(--nrow)*3);max-height:calc(var(--nrow)*12);resize:none;overflow-y:hidden;border:0;outline:none;border-radius:6px;
+  font:italic 400 var(--fs)/var(--nrow) Fraunces,serif;color:var(--rose-ink);padding:0 6px;margin:0;
+  background:var(--paper) repeating-linear-gradient(to bottom,transparent 0 calc(var(--nrow) - 1.5px),var(--rule) calc(var(--nrow) - 1.5px) var(--nrow)) 0 var(--noff)/100% auto local;transition:background-color .2s}
+.note textarea:focus{background-color:#FDEFF1}
+.note .ncap{display:block;min-height:0;margin:4px 0 0 6px;font:600 12px/1.2 Figtree,sans-serif;letter-spacing:.02em;color:var(--muted)}
+.note .ncap .err{display:none;color:var(--err)}.note.bad .ncap .err{display:inline}
+.note.bad textarea{box-shadow:inset 3px 0 0 var(--err)}
+#sig{font-style:italic;color:var(--rose-ink)}
+.foot{display:flex;align-items:center;gap:22px;margin-top:22px;padding-top:18px;border-top:1px dashed rgba(120,90,130,.3)}
+.alt{font-size:15.5px;color:var(--muted);margin:0}.alt a{color:var(--rose-ink);font-weight:600;display:inline-block;padding:10px 0;margin:-10px 0}
+/* the wax seal is the send button; the label sits on its dark middle */
+.seal{all:unset;cursor:pointer;position:relative;flex:none;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font:600 15px/1.1 Fraunces,serif;color:#FFF5F8;text-align:center;
+  background:radial-gradient(circle at 32% 26%,#D7779F 0 10%,#A83D6E 42%,#86295A 100%);box-shadow:inset 0 -4px 8px rgba(0,0,0,.22),inset 0 3px 6px rgba(255,255,255,.22),0 6px 14px -6px rgba(120,30,70,.6);transition:transform .15s}
+.seal::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed rgba(255,235,242,.5)}
+.seal:hover{transform:rotate(-6deg) scale(1.04)}.seal:focus-visible{outline:3px solid var(--plum);outline-offset:4px}
+#stat{outline:none}
+.status{width:fit-content;max-width:100%;margin:20px auto 0;padding:12px 20px;background:var(--paper);border-radius:8px;font:400 18px/1.5 Fraunces,serif;color:var(--ink);text-align:left;
+  box-shadow:0 1px 1px rgba(70,40,90,.06),0 4px 10px -4px rgba(70,40,90,.12),0 18px 34px -22px rgba(70,40,90,.4)}
+.status:empty{padding:0;box-shadow:none;background:none}
+.status a{color:var(--rose-ink);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the envelope */
+#env{position:fixed;left:0;top:0;width:190px;height:122px;pointer-events:none;opacity:0;z-index:5;perspective:500px}
+#env .back,#env .front,#env .flap{position:absolute;inset:0;border-radius:6px}
+#env .back{background:#F3E1D6;box-shadow:0 1px 1px rgba(70,40,90,.08),0 14px 26px -14px rgba(70,40,90,.5)}
+#env .front{background:linear-gradient(160deg,#FFF7EE,#F7E7DC);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);transform-origin:50% 100%}
+#env .flap{background:linear-gradient(180deg,#F6E4D8,#EFD6C7);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:50% 0;transform:rotateX(180deg)}
+#env .wax{position:absolute;left:50%;top:60%;width:36px;height:36px;margin:-22px 0 0 -18px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#D7779F,#A83D6E 55%,#86295A);box-shadow:inset 0 -2px 4px rgba(0,0,0,.25),0 2px 4px rgba(120,30,70,.35);opacity:0}
+#env .wax::after{content:"M";position:absolute;inset:0;display:grid;place-items:center;font:600 17px/1 Fraunces,serif;color:rgba(255,236,242,.88)}
+@media (max-width:600px){:root{--fs:18px;--row:46px;--nrow:38px}.sheet{padding:28px 18px 24px 32px}.sheet::before{left:20px}.foot{flex-wrap:wrap}}
+</style></head><body>
+<main>
+  <h1>Write to me</h1>
+  <p class="sub">Fill in the blanks and press the seal. Your letter flutters to my inbox, and I reply within a few days.</p>
+  <form class="sheet" id="lf" novalidate>
+    <div class="letter">
+      <p>Dear Mariam,</p>
+      <p>My name is <span class="blank"><input id="f-name" name="name" autocomplete="name" data-grow required aria-describedby="e-name" placeholder="Ada Lovelace"><span class="cap"><label for="f-name">your name</label><span class="err" id="e-name"></span></span></span>, and I'm
+        <span class="blank"><select id="f-who" name="who"><option>a recruiter</option><option>a researcher</option><option>a professor</option><option>a fellow student</option><option>just saying hello</option></select><span class="cap"><label for="f-who">who you are</label></span></span><span id="at-wrap">
+        at <span class="blank"><input id="f-org" name="org" autocomplete="organization" data-grow placeholder="somewhere lovely"><span class="cap"><label for="f-org">where (optional)</label></span></span></span>.</p>
+      <p>I'd love to talk about <span class="blank"><select id="f-topic" name="topic"><option>an internship</option><option>a full-time role</option><option>research together</option><option>one of your projects</option><option>your writing</option><option>something else</option></select><span class="cap"><label for="f-topic">topic</label></span></span>.</p>
+      <span class="note"><textarea id="f-msg" name="message" required aria-describedby="e-msg" placeholder="Write your note here…"></textarea><span class="ncap"><label for="f-msg">your note</label><span class="err" id="e-msg"></span></span></span>
+      <p>You can reach me at <span class="blank"><input id="f-email" name="email" type="email" autocomplete="email" data-grow required aria-describedby="e-email" placeholder="you@example.com"><span class="cap"><label for="f-email">your email</label><span class="err" id="e-email"></span></span></span>.</p>
+      <p>Warmly, <span id="sig"></span></p>
+    </div>
+    <div class="foot">
+      <button class="seal" id="send" type="submit">Seal and<br>send</button>
+      <p class="alt">Rather use email?<br><a href="mailto:%%EMAIL%%">%%EMAIL%%</a></p>
+    </div>
+  </form>
+  <div id="stat" tabindex="-1"><p class="status" id="status" role="status" aria-live="polite"></p></div>
+</main>
+<div id="env" aria-hidden="true"><div class="back"></div><div class="front"></div><div class="flap"></div><div class="wax"></div></div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var f=$('lf'),st=$('status'),stat=$('stat'),send=$('send'),sig=$('sig'),msg=$('f-msg'),who=$('f-who'),org=$('f-org'),atw=$('at-wrap'),EMAIL='%%EMAIL%%';
+  var API='%%API%%';          // the contact backend. Empty in this test, so nothing is sent.
+  var state='idle',running=[],rm=matchMedia('(prefers-reduced-motion: reduce)');
+  var mail='<a href="mailto:'+EMAIL+'">'+EMAIL+'</a>';
+  function say(html){st.innerHTML=html;}
+
+  // --- ruled lines: measure where this browser draws the blank underlines, and rule the paper there
+  var mirror=document.createElement('div');mirror.setAttribute('aria-hidden','true');mirror.style.cssText='position:absolute;left:-9999px;top:0;width:200px;font:italic 400 var(--fs)/var(--nrow) Fraunces,serif;padding:0 6px';
+  mirror.innerHTML='Hg<span style="display:inline-block;width:0;height:0;vertical-align:baseline"></span>';document.body.appendChild(mirror);
+  function rule(){var root=document.documentElement.style,P=$('f-name').closest('p'),row=parseFloat(getComputedStyle(P).lineHeight),
+      y=($('f-name').getBoundingClientRect().bottom-P.getBoundingClientRect().top)%row;
+    root.setProperty('--off',(y-row).toFixed(2)+'px');
+    var nrow=parseFloat(getComputedStyle(msg).lineHeight),pr=mirror.querySelector('span').getBoundingClientRect(),
+        b=(pr.bottom-mirror.getBoundingClientRect().top)%nrow;
+    root.setProperty('--noff',(b+4-nrow).toFixed(2)+'px');}
+  // --- blanks grow with what you type, like handwriting on a worksheet
+  var meas=document.createElement('span');meas.style.cssText='position:absolute;left:-9999px;visibility:hidden;white-space:pre;font:italic 400 var(--fs) Fraunces,serif';document.body.appendChild(meas);
+  function grow(el){meas.textContent=el.value||el.placeholder;el.style.width=Math.max(meas.offsetWidth+18,70)+'px';}
+  function fit(){var r=parseFloat(getComputedStyle(msg).lineHeight);msg.style.height='0';var n=Math.max(3,Math.ceil((msg.scrollHeight-1)/r));
+    msg.style.height=Math.min(n,12)*r+'px';msg.style.overflowY=n>12?'auto':'hidden';}
+  function layout(){f.querySelectorAll('[data-grow]').forEach(grow);fit();rule();}
+  document.fonts.ready.then(layout);addEventListener('resize',layout);
+
+  // --- errors sit in each field's caption and are linked to the field
+  function setErr(el,text){var box=el.closest('.blank,.note'),e=$(el.getAttribute('aria-describedby'));
+    box.classList.toggle('bad',!!text);e.textContent=text||'';if(text)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');}
+  f.querySelectorAll('[data-grow]').forEach(function(el){el.addEventListener('input',function(){grow(el);if(el.hasAttribute('aria-describedby'))setErr(el,'');if(el.id==='f-name')sig.textContent=el.value;});});
+  msg.addEventListener('input',function(){fit();setErr(msg,'');});
+  // "at [organisation]" reads oddly for "just saying hello", so it steps aside and its value is dropped
+  who.addEventListener('change',function(){var hide=who.value==='just saying hello';atw.hidden=hide;if(hide){org.value='';grow(org);}});
+
+  function check(){var bad=[];
+    if(!$('f-name').value.trim())bad.push([$('f-name'),'please add your name']);
+    if(!msg.value.trim())bad.push([msg,'write a few words first']);
+    var em=$('f-email');if(!em.value.trim())bad.push([em,'add an email I can reply to']);else if(!em.checkValidity()||!/\.\w+$/.test(em.value.trim()))bad.push([em,'check this email, like name@school.edu']);
+    bad.forEach(function(b){setErr(b[0],b[1]);});if(bad.length){bad[0][0].focus();return false;}return true;}
+
+  // --- one letter at a time: idle, sending, celebrating
+  f.addEventListener('submit',function(e){e.preventDefault();
+    if(state!=='idle')return;
+    say('');if(!check())return;
+    var d={name:$('f-name').value.trim(),who:who.value,topic:$('f-topic').value,message:msg.value.trim(),email:$('f-email').value.trim()};
+    if(!atw.hidden&&org.value.trim())d.org=org.value.trim();
+    state='sending';stat.focus();f.inert=true;say('Sealing your letter…');
+    // the envelope flies straight away, while the letter is being sent; the answer is shown when both are done
+    var anim=deliver().catch(function(){}),post;
+    if(!API){post=new Promise(function(r){setTimeout(function(){r('mail');},300);});}
+    else{var ac=new AbortController(),t=setTimeout(function(){ac.abort();},20000);
+      post=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),signal:ac.signal})
+        .then(function(r){clearTimeout(t);if(!r.ok)throw 'http';return 'sent';},function(err){clearTimeout(t);throw ac.signal.aborted?'timeout':'network';});}
+    var res=post.then(function(k){return {ok:true,k:k};},function(w){return {ok:false,w:w};});
+    anim.then(function(){if(state==='sending')say('Sending your letter…');});
+    Promise.all([anim,res]).then(function(v){var r=v[1];if(r.ok)finish(r.k,d);else restore(r.w);});});
+
+  // sending failed: the letter comes back exactly as it was written
+  function restore(why){running.forEach(function(a){a.cancel();});running=[];$('env').style.opacity=0;f.inert=false;state='idle';
+    if(!rm.matches&&f.animate)f.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});
+    say(why==='timeout'?'The letter is taking too long, so I can\'t tell if it arrived. Please email me at '+mail+' to be sure.'
+      :'The letter could not be sent. Your words are still here, so you can try again, or email me at '+mail+'.');}
+
+  function mailto(d){var body='Dear Mariam,\n\nMy name is '+d.name+', and I\'m '+d.who+(d.org?' at '+d.org:'')+'. I\'d love to talk about '+d.topic+'.\n\n'+d.message+'\n\nYou can reach me at '+d.email+'.\n\nWarmly,\n'+d.name;
+    return 'mailto:'+EMAIL+'?subject='+encodeURIComponent('A letter from '+d.name)+'&body='+encodeURIComponent(body);}
+  function finish(kind,d){if(kind==='mail'){var u=mailto(d);running.forEach(function(a){a.cancel();});running=[];$('l-env').style.opacity=0;f.inert=false;state='idle';
+      if(!rm.matches&&f.animate)f.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});
+      say('Your email app is opening with your letter in it. Press Send there to post it. If nothing opened, <a href="'+u+'">open it here</a> or email me at '+mail+'.');location.href=u;return;}running.forEach(function(a){a.cancel();});running=[];
+    $('env').style.opacity=0;f.reset();sig.textContent='';atw.hidden=false;layout();
+    f.inert=false;state='idle';
+    if(!rm.matches&&f.animate)f.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});
+    say(kind==='demo'?'Preview complete. No email was sent.':'Sent! Thank you'+(d.name?', '+d.name.split(' ')[0]:'')+'. I will write back soon.');}
+
+  // --- the letter folds into an envelope, the flap closes, the seal stamps it, and the envelope flutters away
+  function run(el,k,o){var a=el.animate(k,Object.assign({fill:'forwards'},o));running.push(a);return a.finished;}
+  rm.addEventListener&&rm.addEventListener('change',function(e){if(e.matches)running.forEach(function(a){a.finish();});});
+  function deliver(){
+    if(rm.matches||!document.body.animate)return Promise.resolve();
+    var env=$('env'),flap=env.querySelector('.flap'),wax=env.querySelector('.wax'),front=env.querySelector('.front'),
+        r=f.getBoundingClientRect(),W=innerWidth,H=innerHeight,ew=190,eh=122,
+        cx=Math.min(Math.max(r.left+r.width/2,110),W-110),cy=Math.min(Math.max(r.top+r.height/2,140),H-140),x0=cx-ew/2,y0=cy-eh/2,sr=send.getBoundingClientRect();
+    env.style.transform='translate('+x0+'px,'+y0+'px)';
+    send.animate([{transform:'scale(1)'},{transform:'scale(.9)',offset:.35},{transform:'scale(1.06)',offset:.7},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});
+    // 1. the sheet folds in thirds and shrinks to envelope size
+    return run(f,[{transform:'none',opacity:1},{transform:'scale(1,.36)',opacity:1,offset:.45},
+        {transform:'translateY('+(cy-(r.top+r.height/2))+'px) scale('+(ew/r.width)+','+(eh/r.height)+')',opacity:0}],{duration:700,delay:200,easing:'cubic-bezier(.6,0,.35,1)'})
+    // 2. the envelope appears with its flap open
+    .then(function(){return run(env,[{opacity:0,transform:env.style.transform+' scale(.94)'},{opacity:1,transform:env.style.transform}],{duration:220,easing:'ease-out'});})
+    // 3. the flap closes all the way
+    .then(function(){return run(flap,[{transform:'rotateX(180deg)'},{transform:'rotateX(0deg)'}],{duration:520,easing:'cubic-bezier(.5,0,.3,1)'});})
+    // 4. the wax seal flies over from the button and presses down, leaving a darker rim, then springs back once
+    .then(function(){var sx=sr.left+sr.width/2-(x0+ew/2),sy=sr.top+sr.height/2-(y0+eh*.6-4);
+      return run(wax,[{opacity:0,transform:'translate('+sx+'px,'+sy+'px) scale(2.2)'},{opacity:1,transform:'translate('+sx+'px,'+sy+'px) scale(2.2)',offset:.12},
+        {opacity:1,transform:'translate(0,-14px) scale(1.45)',offset:.65},{opacity:1,transform:'scale(.84,.9)',filter:'brightness(.82)',offset:.82},
+        {opacity:1,transform:'scale(1.04)',filter:'brightness(.95)',offset:.92},{opacity:1,transform:'none',filter:'none'}],{duration:620,easing:'cubic-bezier(.4,0,.3,1)'});})
+    // 5. it lifts with one small flex of the paper, then flutters up and away, swaying and tilting like paper on a breeze
+    .then(function(){
+      front.animate([{transform:'scaleY(1)'},{transform:'scaleY(.95)'},{transform:'scaleY(1)'}],{duration:360,delay:120,easing:'ease-in-out'});
+      var ex=W-x0+240,ey=-(y0+eh+200),P=[[0,0,0,0,1],[.12,10,-16,-5,.99],[.28,44,-48,7,.95],[.44,78,-86,-6,.88],[.6,130,-138,6,.8],[.76,ex*.45,ey*.5,-4,.72],[1,ex,ey,8,.6]];
+      var K=P.map(function(p){return {offset:p[0],easing:'ease-in-out',opacity:p[0]>.8?1-(p[0]-.8)/.2:1,
+        transform:'translate('+(x0+p[1]).toFixed(1)+'px,'+(y0+p[2]).toFixed(1)+'px) rotate('+p[3]+'deg) scale('+p[4]+')'};});
+      window.dispatchEvent(new CustomEvent('mh-letter-flight',{detail:{envelope:env,duration:2550}}));
+      return run(env,K,{duration:2400,delay:150});});}
+})();
+</script></body></html>

@@ -1,0 +1,716 @@
+{
+  "_notes": {
+    "SITE_URL": "The public address once the site is live, for example https://yourname.github.io/. Link previews on LinkedIn and Slack need it.",
+    "EMAIL": "Address shown on the contact page and used for the mailto letter.",
+    "PHONE": "Telephone number as displayed.",
+    "LINKEDIN": "LinkedIn profile URL.",
+    "GITHUB": "GitHub profile URL.",
+    "CONTACT_API": "Keep empty for the static mailto letter.",
+    "OLD_CONTACT_API": "Historical endpoint. The build does not use it.",
+    "HELLO": "Opening words before Mariam in the home heading.",
+    "LEDE_MAIN": "Main introductory sentence.",
+    "LEDE_SUB": "Short education introduction kept for reference.",
+    "LEDE_LINES": "Earlier introduction lines kept for reference.",
+    "LEDE_ONE": "Single line below the main introduction.",
+    "SKILLS": "Rows of [group name, comma-separated skills].",
+    "NOW": "Current roles shown as cards on Home: [organization, role, start date, one line on the work].",
+    "FEATURED": "Exact project short names (n), in display order.",
+    "PROJECTS": "n short name, s tile subtitle, y year or status, a area ID, t full title, p problem, d contribution, r result, l links. Each link is [label, URL, icon filename without .svg]. Optional wip and fig are existing project metadata. Keep Mariam Hub links empty.",
+    "AREAS": "Rows of [area ID, visible group name]. Project a values match an area ID.",
+    "PAPERS": "t title, m attribution or status, l links in the same format as project links.",
+    "ABSTRACTS": "Public citation metadata: t title, m attribution, l links. Only her own posters in posters/ may be linked; never paste abstract text.",
+    "LABS": "Rows of [lab, dates, role and work].",
+    "BIO": "One paragraph per entry on About.",
+    "EDU_DEGREE": "Primary degree line.",
+    "EDU_DOUBLE": "Second degree line.",
+    "EDU_MORE": "Other education details.",
+    "COURSE_GROUPS": "Rows of [group name, list of completed courses, list of planned courses].",
+    "MORE": "Rows of [section name, entries]; each entry is [role or award, organization or description, dates].",
+    "ROLE_DETAILS": "Details shown when a role is clicked, keyed by the exact role name in LABS or MORE: t title, p context, d what you did, r result (leave empty if none), l public links.",
+    "INTERESTS": "Research interests shown on About, in order."
+  },
+  "SITE_URL": "",
+  "EMAIL": "mhusai10@jh.edu",
+  "PHONE": "",
+  "LINKEDIN": "https://www.linkedin.com/in/mariam-husain-jhu",
+  "GITHUB": "https://github.com/mariam-hedgie",
+  "CONTACT_API": "",
+  "OLD_CONTACT_API": "https://mariam-portfolio-api.onrender.com/api/contact",
+  "HELLO": "Hi, I’m",
+  "LEDE_MAIN": "I work on computer vision and machine learning for surgical robotics and neuroengineering.",
+  "LEDE_SUB": "BME and CS at Johns Hopkins, with a Robotics minor.",
+  "LEDE_LINES": [
+    "BME and CS at Johns Hopkins, with a Robotics minor.",
+    "President of the Johns Hopkins Mars Rover Team."
+  ],
+  "LEDE_ONE": "BME + CS at Johns Hopkins · Robotics minor · Mars Rover Team president",
+  "SKILLS": [
+    [
+      "Programming languages",
+      "Python, C++, C, Java, MATLAB, JavaScript, TypeScript, SQL"
+    ],
+    [
+      "Machine learning",
+      "PyTorch, TensorFlow, scikit-learn, CUDA, CNNs, Transformers, self-supervised learning"
+    ],
+    [
+      "Vision and perception",
+      "Computer vision, OpenCV, segmentation, ZED SDK, visual SLAM, sensor fusion, Kalman filters, signal processing"
+    ],
+    [
+      "Robotics and simulation",
+      "ROS 2, AMBF"
+    ],
+    [
+      "Language models",
+      "LLM APIs, retrieval-augmented generation, vision-language models, embeddings, vector databases"
+    ],
+    [
+      "Development",
+      "Git, Linux, Bash, Docker, Flask, REST APIs, PostgreSQL, SQLite"
+    ]
+  ],
+  "NOW": [
+    [
+      "SMARTS Lab",
+      "Undergraduate researcher",
+      "Since Nov 2026",
+      "Simulation tools for a closed-loop, real-time surgical digital twin."
+    ],
+    [
+      "Functional Neurosurgery Lab",
+      "Machine learning researcher",
+      "Since Feb 2025",
+      "Modeling brain signals for closed-loop stimulation in Parkinson's disease."
+    ],
+    [
+      "Johns Hopkins Mars Rover",
+      "President and software engineer",
+      "Since Aug 2024",
+      "Leading the team and building the rover's software."
+    ]
+  ],
+  "FEATURED": [
+    "RadJEPA",
+    "Phase-dependent stimulation",
+    "Surgical retrieval"
+  ],
+  "PROJECTS": [
+    {
+      "n": "RadJEPA",
+      "s": "Self-supervised chest X-ray encoder",
+      "y": "2026",
+      "a": "imaging",
+      "t": "RadJEPA: Radiology Encoder for Chest X-Rays via Joint Embedding Predictive Architecture",
+      "p": "Most chest X-ray models need labels or written reports to learn, and low-quality clinic images make it harder.",
+      "d": "I built the pipeline that adapts the self-supervised encoder to segmentation, classification and report writing.",
+      "r": "Matches models up to 13 times larger. Accepted to EMNLP 2026.",
+      "l": [
+        [
+          "Paper",
+          "https://arxiv.org/abs/2601.15891",
+          "article"
+        ],
+        [
+          "Code",
+          "https://github.com/mariam-hedgie/radiology-ai-pipelines",
+          "github-logo"
+        ],
+        [
+          "Weights",
+          "https://huggingface.co/AIDELab-IITBombay/RadJEPA",
+          "cube"
+        ]
+      ]
+    },
+    {
+      "n": "Surgical retrieval",
+      "s": "Retrieval for surgical vision-language models",
+      "y": "2026",
+      "a": "robotics",
+      "t": "Investigating Optimal Surgical Vision-Language Model Retrieval Infrastructure",
+      "p": "A vision-language model answers surgical questions better when it first finds the right evidence.",
+      "d": "I built the text and video retrieval pipelines, and a test that measures how much the evidence improves the answers.",
+      "r": "Second author on the manuscript.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/surgical-rag-scene-understanding",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "Phase-dependent stimulation",
+      "s": "Tuning stimulation timed to brain rhythms",
+      "fig": "stim",
+      "y": "2025",
+      "a": "neuro",
+      "t": "Optimization and Generalizability of Parameter Selection in Phase-Dependent Stimulation Algorithms",
+      "p": "Brain stimulation for Parkinson's works best when it is timed to a brain rhythm, and the timing depends on many settings.",
+      "d": "I swept filter, model-order and bandwidth settings in MATLAB and compared two phase-detection methods on patient ECoG recordings.",
+      "r": "Second author. Under review at Neuromodulation: Technology at the Neural Interface.",
+      "l": []
+    },
+    {
+      "n": "Similarity analysis",
+      "s": "Can one patient's model work for another?",
+      "y": "2025",
+      "a": "neuro",
+      "t": "Transferring Phase-Prediction Models Across Patients",
+      "p": "Each patient normally needs a baseline recording before stimulation can start.",
+      "d": "I trained the phase-prediction model on other patients' data and on synthetic sine waves, then scored how closely the stimulation matched.",
+      "r": "Over 90% overlap with patient-specific training in the beta band.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/neural-phase-transfer-analysis",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "LumaQuant Pro",
+      "s": "Automated cell measurement for microscopy",
+      "y": "2026",
+      "a": "imaging",
+      "t": "Automated Segmentation and Measurement of Cells in Microscope Images",
+      "p": "Raw microscope images must be cleaned, segmented and measured before they are useful.",
+      "d": "I conceived and built the tool at Etaluma. It denoises images (deconvolution or Noise2Void), segments cells with thresholding and a U-Net, lets users edit masks in napari, and measures counts, confluence and density.",
+      "r": "Raw images in, a measured report out (CSV, JSON and overlays).",
+      "l": [
+        [
+          "Overview",
+          "https://github.com/mariam-hedgie/lumaquant-pro-public",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "LumaViewPro",
+      "s": "Fast stitching for microscope scans",
+      "y": "2026",
+      "a": "imaging",
+      "t": "Fast Tile Stitching for Large Microscope Scans",
+      "p": "A microscope captures a large scan as many small tiles that must be joined without seams.",
+      "d": "I rebuilt stitching in Etaluma's open-source microscope software to use recorded stage positions plus image registration: a fast FFT phase-correlation preview and a slower, more careful NCC mode.",
+      "r": "Up to 16 times faster on real tile sets with the fast mode. Merged into the 4.0 beta.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/EtalumaSupport/LumaViewPro/tree/4.0.0-beta",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "Eyedentify-AI",
+      "s": "Explainable conjunctivitis screening",
+      "fig": "eye",
+      "y": "2025",
+      "a": "imaging",
+      "t": "Explainable Deep Learning for Real-Time Conjunctivitis Screening via Webcam",
+      "p": "Pink eye is easy to screen for, but a visit is not always possible.",
+      "d": "I built a web app that screens a webcam or phone photo and shows which part of the image led to its answer.",
+      "r": "0.99 AUC in five-fold cross-validation. Presented at BMES 2025.",
+      "l": [
+        [
+          "Demo",
+          "https://mariamh1121-eyedentify-ai.hf.space/",
+          "arrow-up-right"
+        ],
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/Eyedentify-AI",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "Surgical digital twin",
+      "s": "Drift correction for a surgical simulator",
+      "y": "2026",
+      "a": "robotics",
+      "wip": true,
+      "t": "Point-Cloud Drift Correction for a Real-Time Surgical Drilling Simulator",
+      "p": "The digital twin of a drilling procedure runs open loop from an optical tracker and drifts from what the drill actually removed.",
+      "d": "I calibrate the stereo surgical microscope and turn its image pairs into 3D point clouds, then align them with the twin's predicted surface to correct it. ROS 2, AMBF and SAINT. SMARTS Lab.",
+      "r": "In progress. Corrections will be scored by Dice overlap of removed bone against the post-drilling scan.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/computer-assisted-surgery",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "Rover navigation",
+      "s": "Visual-inertial localization for a Mars rover",
+      "y": "2026",
+      "a": "robotics",
+      "wip": true,
+      "t": "Visual-Inertial Localization and GPS Navigation for a Mars Rover",
+      "p": "The Johns Hopkins Mars rover must know where it is and drive to a GPS target with no human help.",
+      "d": "A ROS 2 workspace that fuses ZED stereo visual odometry and an IMU in a local EKF, adds GPS through a global EKF, and feeds Nav2, which plans around obstacles from the camera's point cloud. I built the localization stack and its tests.",
+      "r": "Localization is tested in simulation under sensor noise, delay and dropout.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/Johns-Hopkins-URC-Mars-Rover/AutonomousPathPlanning",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "Autonomous typing",
+      "s": "Vision-guided typing with a Mars rover arm",
+      "fig": null,
+      "y": "2025",
+      "a": "robotics",
+      "t": "Vision-Guided Keyboard Typing with a Rover Arm",
+      "p": "The rover's arm must type a given string on a real keyboard on its own.",
+      "d": "I trained a YOLOv8 model that finds each key of the keyboard in the ZED camera image. The team's typing system uses those detections, with ArUco markers for the arm's pose, to plan the keystrokes.",
+      "r": "Key detection works on the competition keyboard; arm motion is still being integrated.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/Johns-Hopkins-URC-Mars-Rover/KeyboardDetection",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "Beta burst targeting",
+      "s": "Phase targeting during beta bursts",
+      "fig": "beta",
+      "y": "2026",
+      "a": "neuro",
+      "wip": true,
+      "t": "Phase-Targeting Precision During Cortical Beta Bursts",
+      "p": "Beta rhythm in Parkinson's comes in short bursts, which leaves a narrow window to time stimulation.",
+      "d": "I built a simulation with known phase to test a causal phase estimator on steady and burst-like beta, and a MATLAB workflow that audits and aligns motor cortex and STN recordings for offline evaluation.",
+      "r": "In progress. Will show whether pulses land closer to their target phase during bursts or between them.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/beta-burst-phase-targeting",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "NeuroStream",
+      "s": "Live signal-quality monitoring for neural recordings",
+      "t": "NeuroStream: Real-Time Signal-Quality Monitoring for Multi-Channel Neural Data",
+      "p": "Neural recordings fail quietly: a channel drops out, picks up 60 Hz line noise or clips, and the problem is found only after the session.",
+      "d": "I built a Flask service that streams simulated multi-channel neural data, scores each channel in sliding windows (RMS, peak-to-peak, dropout fraction, line-noise ratio) and labels it good, degraded or bad. A live dashboard plots the signals and logs every incident with its duration and likely cause.",
+      "r": "Each problem is caught as it happens, timestamped and exportable as CSV or JSON.",
+      "y": "2026",
+      "a": "neuro",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/NeuroStream",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "n": "This is Not a Game (Yet)",
+      "s": "Speech-to-game generation",
+      "y": "2026",
+      "a": "software",
+      "t": "Speech-to-Game Generation on an Arcade Cabinet",
+      "p": "Making a game takes days, even for a small idea.",
+      "d": "A team of four built an arcade cabinet that turns a spoken idea into a playable game in seconds.",
+      "r": "Best Use of Snowflake API, HopHacks 2026.",
+      "l": [
+        [
+          "Demo",
+          "https://devpost.com/software/this-is-not-a-game-yet",
+          "arrow-up-right"
+        ]
+      ]
+    }
+  ],
+  "AREAS": [
+    [
+      "imaging",
+      "Medical imaging"
+    ],
+    [
+      "robotics",
+      "Robotics and surgery"
+    ],
+    [
+      "neuro",
+      "Neuroengineering"
+    ],
+    [
+      "software",
+      "Software and data"
+    ]
+  ],
+  "PAPERS": [
+    {
+      "t": "RadJEPA: Radiology Encoder for Chest X-Rays via Joint Embedding Predictive Architecture",
+      "m": "Second author. Accepted to EMNLP 2026.",
+      "l": [
+        [
+          "Paper",
+          "https://arxiv.org/abs/2601.15891",
+          "article"
+        ],
+        [
+          "Code",
+          "https://github.com/mariam-hedgie/radiology-ai-pipelines",
+          "github-logo"
+        ],
+        [
+          "Weights",
+          "https://huggingface.co/AIDELab-IITBombay/RadJEPA",
+          "cube"
+        ]
+      ]
+    },
+    {
+      "t": "Optimization and Generalizability of Parameter Selection in Phase-Dependent Stimulation Algorithms",
+      "m": "Second author. Under review at Neuromodulation: Technology at the Neural Interface.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/neural-phase-transfer-analysis",
+          "github-logo"
+        ]
+      ]
+    },
+    {
+      "t": "Investigating Optimal Surgical Vision-Language Model Retrieval Infrastructure",
+      "m": "Second author on the manuscript.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/surgical-rag-scene-understanding",
+          "github-logo"
+        ]
+      ]
+    }
+  ],
+  "ABSTRACTS": [
+    {
+      "t": "Generalizable Parameter Optimization for Phase-Dependent Neural Stimulation Using Human ECoG Recordings",
+      "m": "First author. BMES Annual Meeting, 2026.",
+      "l": [
+        [
+          "Poster",
+          "posters/phase-dependent-stimulation-poster-bmes-2026.pdf",
+          "article"
+        ]
+      ]
+    },
+    {
+      "t": "Explainable Deep Learning for Real-Time Conjunctivitis Screening via Webcam",
+      "m": "First author. BMES Annual Meeting, 2025. JHU Data Science and AI Symposium, 2025.",
+      "l": [
+        [
+          "Poster",
+          "posters/eyedentify-ai-poster-bmes-2025.pdf",
+          "article"
+        ]
+      ]
+    }
+  ],
+  "LABS": [
+    [
+      "SMARTS Lab, Johns Hopkins",
+      "Nov 2026 to now",
+      "Undergraduate researcher. I build simulation tools for a closed-loop, real-time surgical digital twin."
+    ],
+    [
+      "Functional Neurosurgery Lab, Johns Hopkins School of Medicine",
+      "Feb 2025 to now",
+      "Motor data and machine learning researcher. I model brain signals for closed-loop stimulation in Parkinson's disease."
+    ],
+    [
+      "ARCADE Lab, Laboratory for Computational Sensing and Robotics",
+      "May to Aug 2026",
+      "Surgical AI researcher. I built retrieval pipelines that ground vision-language models on surgical video."
+    ],
+    [
+      "AI in Digital Health Lab, IIT Bombay",
+      "From Dec 2025",
+      "AI diagnostics researcher. I adapt self-supervised encoders for chest X-ray understanding (RadJEPA)."
+    ],
+    [
+      "Movement Neuroscience and Rehabilitation Technology Lab, IIT Bombay",
+      "Dec 2024 to Jan 2025",
+      "Literature review on robotic lower-limb rehabilitation after stroke."
+    ]
+  ],
+  "BIO": [
+    "I study Biomedical Engineering and Computer Science at Johns Hopkins, with a minor in Robotics. I graduate in May 2028.",
+    "My research is computer vision and machine learning for two places: the operating room and the brain. Right now I build simulation tools for surgical robots at the SMARTS Lab, and I study closed-loop brain stimulation at the Functional Neurosurgery Lab.",
+    "Before that I worked on surgical video understanding at the ARCADE Lab, on chest X-ray models with the AI in Digital Health Lab at IIT Bombay, and on microscopy software at Etaluma.",
+    "I lead the Johns Hopkins Mars Rover Team as president.",
+    "Away from work, I play tennis, run, read and write."
+  ],
+  "EDU_DEGREE": "B.S. in Biomedical Engineering, Neuroengineering focus",
+  "EDU_DOUBLE": "Double major in Computer Science",
+  "EDU_MORE": "Minor in Robotics · Dean's List",
+  "COURSE_GROUPS": [
+    [
+      "Machine learning and vision",
+      [
+        "Deep Learning"
+      ],
+      [
+        "Computer Vision",
+        "Learning-Based Vision"
+      ]
+    ],
+    [
+      "Robotics and surgery",
+      [
+        "Computer Integrated Surgery I"
+      ],
+      [
+        "Computer Integrated Surgery II",
+        "Embodied AI for Web-Scale Data"
+      ]
+    ],
+    [
+      "Systems and software",
+      [
+        "Computer System Fundamentals",
+        "Data Structures and Algorithms",
+        "Human-Computer Interaction"
+      ],
+      []
+    ],
+    [
+      "Mathematics",
+      [
+        "Linear Algebra",
+        "Probability and Statistics",
+        "Discrete Mathematics",
+        "Multivariable Calculus"
+      ],
+      []
+    ],
+    [
+      "Biomedical",
+      [
+        "Biomedical Data Science",
+        "Computational Medicine: Cardiology"
+      ],
+      [
+        "Neuroengineering and Lab",
+        "Build an Imager"
+      ]
+    ]
+  ],
+  "MORE": [
+    [
+      "Industry",
+      [
+        [
+          "Etaluma",
+          "AI imaging engineering intern",
+          "May to Aug 2026"
+        ]
+      ]
+    ],
+    [
+      "Teaching",
+      [
+        [
+          "Biomedical Data Science",
+          "Teaching assistant",
+          "Fall 2026"
+        ],
+        [
+          "PILOT, Introductory Python",
+          "Peer leader, three semesters",
+          ""
+        ]
+      ]
+    ],
+    [
+      "Leadership",
+      [
+        [
+          "Johns Hopkins Mars Rover Team",
+          "President and software engineer",
+          "Aug 2024 to now"
+        ],
+        [
+          "Brain Computer Interface Society",
+          "Decoding co-lead",
+          "Fall 2025 to Spring 2026"
+        ]
+      ]
+    ],
+    [
+      "Awards",
+      [
+        [
+          "Dean's List",
+          "Johns Hopkins University",
+          ""
+        ],
+        [
+          "HopHacks Fall 2026",
+          "Best Use of Snowflake API and Best Use of SpacetimeDB",
+          ""
+        ],
+        [
+          "Pava Center Summer Incubator 2025",
+          "$2,500 for Oxygen8, an implantable oxygen source for glioblastoma",
+          ""
+        ]
+      ]
+    ]
+  ],
+  "ROLE_DETAILS": {
+    "SMARTS Lab, Johns Hopkins": {
+      "t": "Stereo Microscope Point Clouds to Correct a Surgical Drilling Digital Twin",
+      "p": "The lab's digital twin of skull-base drilling runs open loop from an optical tracker, so it drifts from what the drill actually removed.",
+      "d": "I set up a reproducible ROS 2 Jazzy, AMBF and SAINT simulation workspace for the team, and I am building stereo microscope calibration and point-cloud pipelines (SGBM and FoundationStereo) to align the observed surface with the twin.",
+      "r": "Work in progress. Delivered so far: a one-command setup and demo that runs on Linux, Windows WSL and a Mac VM, with pinned dependency versions.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/computer-assisted-surgery",
+          "github-logo"
+        ]
+      ]
+    },
+    "Functional Neurosurgery Lab, Johns Hopkins School of Medicine": {
+      "t": "Closed-Loop, Phase-Dependent Brain Stimulation for Parkinson's Disease",
+      "p": "Phase-dependent stimulation must hit a precise point in a brain rhythm, and each patient normally needs a baseline recording before it can start.",
+      "d": "I designed and built a similarity-analysis pipeline that trains the autoregressive phase-prediction model on other patients' ECoG and on synthetic signals, and swept filter, model-order and bandwidth settings for Hilbert and oscillator-based phase detection in MATLAB. I also analyze how stimulation changes multiple motor metrics at once and am now measuring phase-targeting accuracy during beta bursts.",
+      "r": "Cross-subject training kept over 90% overlap in stimulation phase distributions in the beta band (81 to 85% in theta), and synthetic signals kept 85 to 95%. Second author on a manuscript under review at Neuromodulation: Technology at the Neural Interface.",
+      "l": [
+        [
+          "Similarity analysis",
+          "https://github.com/mariam-hedgie/neural-phase-transfer-analysis",
+          "github-logo"
+        ],
+        [
+          "Beta burst project",
+          "https://github.com/mariam-hedgie/beta-burst-phase-targeting",
+          "github-logo"
+        ]
+      ]
+    },
+    "ARCADE Lab, Laboratory for Computational Sensing and Robotics": {
+      "t": "Retrieval-Augmented Vision-Language Models for Surgical Video",
+      "p": "Vision-language models answering questions about surgical video tend to overclaim or fall back on generic medical knowledge.",
+      "d": "I built text and video retrieval pipelines (embedding, vector search, metadata pairing) and a pipeline that splits paired surgical video and transcripts into event-level image, clip and transcript records. I evaluated each setting in three modes: no retrieval, retrieval without metadata, and full grounding, across several VLMs.",
+      "r": "Second author on the resulting manuscript.",
+      "l": [
+        [
+          "GitHub",
+          "https://github.com/mariam-hedgie/surgical-rag-scene-understanding",
+          "github-logo"
+        ]
+      ]
+    },
+    "AI in Digital Health Lab, IIT Bombay": {
+      "t": "RadJEPA: A Self-Supervised Chest X-Ray Encoder",
+      "p": "Most chest X-ray encoders learn from labels or paired reports, which are costly and not always available.",
+      "d": "I wrote most of the training and evaluation code, ran pretraining of the JEPA encoder, and built the three downstream pipelines: linear-probe classification, UPerNet segmentation, and report generation with a projector and Vicuna-7B tuned with QLoRA.",
+      "r": "The 86M-parameter encoder matched or beat self-supervised encoders up to 13 times larger. Second author; accepted to EMNLP 2026.",
+      "l": [
+        [
+          "Paper",
+          "https://arxiv.org/abs/2601.15891",
+          "article"
+        ],
+        [
+          "Code",
+          "https://github.com/mariam-hedgie/radiology-ai-pipelines",
+          "github-logo"
+        ],
+        [
+          "Pipelines",
+          "https://github.com/mariam-hedgie/radiology-ai-pipelines",
+          "github-logo"
+        ],
+        [
+          "Weights",
+          "https://huggingface.co/AIDELab-IITBombay/RadJEPA",
+          "cube"
+        ]
+      ]
+    },
+    "Movement Neuroscience and Rehabilitation Technology Lab, IIT Bombay": {
+      "t": "Literature Review: Robotic Lower-Limb Rehabilitation After Stroke",
+      "p": "Many stroke survivors lose walking ability, and robot-assisted gait training is one of several competing rehabilitation approaches.",
+      "d": "I reviewed published work on robot-assisted gait training, rehabilitation device design, electrical muscle stimulation and wearable motion sensors, and organized the findings in a structured literature table.",
+      "r": "Delivered a structured literature review to the lab.",
+      "l": []
+    },
+    "Etaluma": {
+      "t": "AI Imaging Engineering Intern, Etaluma",
+      "p": "Etaluma's microscope users need raw images turned into usable results: tiles stitched into one scan, images cleaned up, and cells measured.",
+      "d": "I conceived and built LumaQuant Pro, a desktop tool (napari, U-Net segmentation, deconvolution and Noise2Void denoising) that restores, segments and measures cells and exports a report. In the open-source LumaViewPro, I rebuilt tile stitching around stage-position-aware overlap registration with FFT and NCC modes, and added a Quick Enhance workflow, each with tests.",
+      "r": "Stitching ran up to 16 times faster on real tile sets in the fast mode, and my stitching and enhancement work was merged into the LumaViewPro 4.0 beta.",
+      "l": [
+        [
+          "LumaViewPro",
+          "https://github.com/EtalumaSupport/LumaViewPro",
+          "github-logo"
+        ]
+      ]
+    },
+    "Biomedical Data Science": {
+      "t": "Teaching Assistant, Biomedical Data Science",
+      "p": "Students in Biomedical Data Science learn to analyze biomedical data with code and statistics.",
+      "d": "I lead the course's discussion sections, where students work through analysis problems in code, and I grade assignments.",
+      "r": "Teaching assistant this semester, after taking the course.",
+      "l": []
+    },
+    "PILOT, Introductory Python": {
+      "t": "PILOT Peer Leader, Introductory Python",
+      "p": "PILOT runs weekly small-group problem-solving sessions for students in introductory courses.",
+      "d": "I lead a weekly group through Python problem sets, guiding students to work problems out together rather than giving answers.",
+      "r": "About 15 students a semester, around 45 over three semesters.",
+      "l": []
+    },
+    "Johns Hopkins Mars Rover Team": {
+      "t": "President and Software Engineer, Johns Hopkins Mars Rover Team",
+      "p": "The team builds a rover for the University Rover Challenge that must localize itself, drive to GPS targets and type on a keyboard with its arm without human help.",
+      "d": "As president I lead the team and coordinate software across subteams. I built the localization stack in ROS 2 (visual odometry from a ZED stereo camera and an IMU in a local EKF, GPS through a global EKF) with simulated sensors and tests, and wrote work plans for the autonomous navigation subteam. I also worked on keyboard key detection for the arm.",
+      "r": "Delivered a localization stack plus a test suite that checks sensor fusion under simulated noise, delay and dropout.",
+      "l": [
+        [
+          "Navigation",
+          "https://github.com/Johns-Hopkins-URC-Mars-Rover/AutonomousPathPlanning",
+          "github-logo"
+        ],
+        [
+          "Keyboard detection",
+          "https://github.com/Johns-Hopkins-URC-Mars-Rover/KeyboardDetection",
+          "github-logo"
+        ]
+      ]
+    },
+    "Brain Computer Interface Society": {
+      "t": "Decoding Co-Lead, Brain Computer Interface Society",
+      "p": "The student society builds non-invasive brain-computer interfaces from EEG and EMG signals.",
+      "d": "I co-led the decoding group, which works on filtering, feature extraction and classification of EEG signals.",
+      "r": "",
+      "l": []
+    }
+  },
+  "INTERESTS": [
+    "Computer vision",
+    "Robotics",
+    "Surgical robotics",
+    "Autonomous navigation",
+    "Neuroengineering",
+    "Signal processing"
+  ]
+}

@@ -1,0 +1,125 @@
+
+(function(){
+  var A=window.__worldAssets=%%WORLD_ASSETS%%,root=document.documentElement,cv=document.getElementById('gl'),world=new Painted.World(cv),imgs={},paused=false,night=0,nightT=0;
+  function load(k){return new Promise(function(resolve,reject){var image=new Image();image.decoding='async';
+    image.onload=function(){imgs[k]=image;resolve();};image.onerror=function(){reject(new Error('Could not load world asset '+k));};image.src=A[k];});}
+  var BH=941/1672,TW=0,TL=0,WY=0,W=0,H=0,bands;
+  var TXT=[],panels=[],reading=[], range=document.createRange(),measureDirty=true;
+  function scan(){
+    measureDirty=true;
+    var active=document.querySelector('.view:not([hidden])');
+    panels=active?[...active.querySelectorAll('.block,.vhead .inner')]:[];
+    reading=active?[...active.querySelectorAll('.block,.vhead .inner,.hero .inner,.idx,.book,.book-nav')]:[];
+    TXT=[...document.querySelectorAll('.nav a,.nav button,.motion')];
+    if(active)TXT.push(...active.querySelectorAll('h1,h2,h3,h4,p,li,dt,dd,label,a,button,input,textarea,select,.pgn'));
+  }
+  var view=window.__view={world:world,W:0,H:0,text:[],ledges:[],boxes:[],reading:[],mountain:null,
+    rect:function(b){return [TL,WY+b.y*TW,TW,BH*TW];},
+    clear:function(x0,y0,x1,y1){return !this.text.some(function(q){return x0<q[2]&&x1>q[0]&&y0<q[3]&&y1>q[1];});},
+    ambientClear:function(x0,y0,x1,y1){
+      return this.clear(x0,y0,x1,y1)&&!this.reading.some(q=>x0<q.right&&x1>q.left&&y0<q.bottom&&y1>q.top);
+    }
+  };
+  function measurePage(){
+    measureDirty=false;
+    view.measureVersion=(view.measureVersion||0)+1;
+    view.boxes=panels.map(function(el){return {el:el,rect:el.getBoundingClientRect()};}).filter(function(box){
+      return box.rect.width&&box.rect.bottom>0&&box.rect.top<H;
+    });
+    view.reading=reading.map(el=>el.getBoundingClientRect()).filter(q=>q.width&&q.bottom>0&&q.top<H);
+    view.ledges=view.boxes.map(function(box){return box.el;});
+    view.text=[];
+    TXT.forEach(function(el){
+      if(el.matches('li')&&el.querySelector('p,h3,h4'))return;
+      var bounds=el.getBoundingClientRect();
+      if(!bounds.width||bounds.bottom<0||bounds.top>H||bounds.right<0||bounds.left>W)return;
+      if(el.closest('.l-sheet')&&el.closest('.l-sheet').inert)return;
+      var control=el.matches('button,input,select,textarea')&&!el.classList.contains('pj-more');
+      if(el.closest('.book-in')){
+        var book=el.closest('.book-in').getBoundingClientRect();
+        if(bounds.right<=book.left||bounds.left>=book.right)return;
+      }
+      range.selectNodeContents(el);
+      var rects=control?[bounds]:range.getClientRects();
+      for(var q of rects)if(q.width&&q.height)view.text.push([q.left-5,q.top-4,q.right+5,q.bottom+4]);
+    });
+  }
+  function size(){if(window.__glowSize)__glowSize();W=innerWidth;H=innerHeight;TW=Math.max(W,H*1.25);TL=(W-TW)/2;world.size(W,H,Math.min(2,devicePixelRatio||1));view.W=W;view.H=H;}
+  var P1=['mountains','mountains-n','forest','forest-n','meadow','meadow-n','snowleopard','polarbear-walk','polarbear','penguin','owl-flying','owl-downstroke','owl-level','owl-flare','enaga-up','enaga-down','enaga-folded'];
+  var P2=Object.keys(A).filter(function(k){return P1.indexOf(k)<0;});
+  Promise.all(P1.map(load)).then(function(){
+    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,fade:[-2,-1],haze:.12},
+      forest:{day:world.tex(imgs.forest),night:world.tex(imgs['forest-n']),y:.35,fade:[0,.3],haze:.04},
+      meadow:{day:world.tex(imgs.meadow),night:world.tex(imgs['meadow-n']),y:.72,fade:[0,.3],haze:0,lift:[.47,.62]}};
+    world._imgs=imgs;var life=new Life(world,imgs);window.__life=life;var M=bands.mountains,F=bands.forest,D=bands.meadow;
+    // the ridge line the snow leopard walks along (v as a function of u)
+    var ridge=[[-.1,.62],[-.02,.6],[.06,.585],[.1,.565],[.14,.545],[.18,.527],[.22,.526],[.26,.535],[.3,.55],[.34,.567],[.38,.585],[.44,.63],[.5,.69],[.56,.75]];
+    function onRidge(u){for(var i=1;i<ridge.length;i++){if(u<=ridge[i][0]){var a=ridge[i-1],b=ridge[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge[ridge.length-1][1];}
+    // mountains: only snow animals. Two snow leopards, two penguins, polar bears and birds; every path ends off the edge or in the mist, so no one turns round in view
+    life.add('snowleopard',M,[-.04,.52,.55,.55],{slope:onRidge,depth:[.5,.6],u:.12,pois:[{u:.14,v:.545},{u:.22,v:.526,act:'rest'},{u:.3,v:.55},{u:.36,v:.575,act:'rest'}]});   // both ends of its ridge are hidden (off the edge, and in the mist), so it can come and go either way
+    var ridge2=[[.5,.66],[.56,.625],[.62,.6],[.7,.585],[.78,.6],[.86,.62],[.95,.645],[1.1,.68]];
+    function onRidge2(u){for(var i=1;i<ridge2.length;i++){if(u<=ridge2[i][0]){var a=ridge2[i-1],b=ridge2[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge2[ridge2.length-1][1];}
+    life.add('snowleopard',M,[.5,1.08,.6,.6],{slope:onRidge2,depth:[.5,.6],u:.9,pois:[{u:.62,v:.6},{u:.86,v:.62,act:'rest'}]});
+    // the polar bear cub walks the shoulders of the big right peak, heavy and slow; the penguin waddles on the near ridge
+    var ridge3=[[.6,.6],[.66,.545],[.72,.505],[.78,.478],[.84,.49],[.9,.52],[.98,.56],[1.1,.6]];
+    function onRidge3(u){for(var i=1;i<ridge3.length;i++){if(u<=ridge3[i][0]){var a=ridge3[i-1],b=ridge3[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge3[ridge3.length-1][1];}
+    life.add('polarbear-walk',M,[.6,1.08,.5,.5],{slope:onRidge3,depth:[.45,.6],u:.76,pois:[{u:.72,v:.505,act:'rest'},{u:.84,v:.49,act:'rest'},{u:.94,v:.54}]});
+    life.add('penguin',M,[-.04,.53,.6,.6],{slope:onRidge,depth:[.5,.6],u:.4,pois:[{u:.4,v:.585},{u:.46,v:.62,act:'rest'}]});life.add('penguin',M,[-.04,.53,.6,.6],{slope:onRidge,depth:[.5,.6],u:.05,pois:[{u:.1,v:.565,act:'rest'},{u:.3,v:.55}]});
+    life.sitter('polarbear',M,.95,.645,{dir:-1});   // a second polar bear cub, sitting at the far end of the arctic fox's ridge
+    life.flock(M,5);
+    life.flyer(M,{size:.03});
+    var glow=new Glow(document.getElementById('glow'));
+    size();var last=performance.now();
+    function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;paused=root.classList.contains('paused')||root.classList.contains('modal')||document.hidden;life.frozen=paused;if(paused)dt=0;night=root.getAttribute('data-mode')==='dark'?1:0;if(paused)nightT=night;{
+        var sy=scrollY,previousWY=WY;
+        var scrollRange=document.documentElement.scrollHeight-H;
+        var progress=scrollRange>10?Painted.clamp(sy/scrollRange,0,1):0;
+        WY=-progress*((bands.meadow.y+BH)*TW-H);
+        if(measureDirty||sy!==view.lastScroll||document.querySelector("#book .leaf.next,#book .leaf.prev"))measurePage();
+        var rel=dt>0?((-(sy-(view.lastScroll==null?sy:view.lastScroll)))-(WY-previousWY))/dt:0;
+        view.lastScroll=sy;
+        view.relV=dt?Painted.dmp(view.relV||0,rel,6,dt):0;
+        var shift=Painted.clamp(view.relV*.55,-H,H);
+        view.textAhead=view.text.map(function(q){return [q[0],Math.min(q[1],q[1]+shift),q[2],Math.max(q[3],q[3]+shift)];});
+        nightT=Painted.dmp(nightT,night,3,dt);world.night=nightT;world.time=(world.time||0)+dt;
+        var lamps=[];
+        if(night&&!paused){
+          lamps=glow.lights.filter(lamp=>!lamp.cool).sort((a,b)=>b.strength-a.strength).slice(0,6);
+          var streak=glow.lights.find(lamp=>lamp.cool);
+          if(streak)lamps.push(streak);
+          lamps.push({x:W*.52,y:H*.26,radius:Math.max(W,H)*.75,strength:.035*nightT,cool:true});
+        }
+        world.setLights(lamps,view);
+        var gl=world.gl;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+        ['mountains','forest','meadow'].forEach(function(k){world.band(bands[k],view.rect(bands[k]));});
+        view.mountain=view.rect(M);
+        life.frame(dt,view);glow.frame(dt,nightT,view,bands,paused);}
+      requestAnimationFrame(frame);}
+    requestAnimationFrame(frame);
+    // phase 2: the forest and meadow cast load while you read the first screen
+    Promise.all(P2.map(load)).then(function(){bands.forest.sway=world.tex(imgs['sway-forest']);bands.meadow.sway=world.tex(imgs['sway-meadow']);
+    var mk={meadow:world.tex(imgs['mask-meadow']),forest:world.tex(imgs['mask-forest'])};
+    life.owl(F,[[.09,.532],[.70,.605],[.745,.567]]);
+    life.sitter('koala',F,.17,.545,{branch:true,dir:1});life.sitter('enaga-perched',F,.13,.36,{branch:true,dir:1});life.sitter('enaga-perched',F,.665,.405,{branch:true,dir:-1});life.sitter('otter',F,.81,.635,{branch:true,dir:-1});life.sitter('enaga-perched',F,.42,.33,{branch:true,dir:1});life.sitter('enaga-perched',F,.88,.47,{branch:true,dir:-1});
+    var fpois=[{u:.13,v:.78},{u:.3,v:.8},{u:.45,v:.77},{u:.62,v:.8},{u:.76,v:.77},{u:.9,v:.8}];
+    life.add('fox',F,[.02,.98,.76,.86],{depth:[.72,.9],pois:fpois,u:.2,rest:true});life.add('redpanda',F,[.02,.98,.74,.84],{depth:[.72,.9],pois:fpois,u:.82});
+    life.occluder(F,[.703,.5,.757,.748],.749,.012,mk.forest);
+    var mpois=[{u:.27,v:.6},{u:.4,v:.66},{u:.5,v:.5},{u:.6,v:.62},{u:.78,v:.52},{u:.9,v:.58}];
+    life.add('bunny',D,[.02,.98,.46,.64],{depth:[.42,.75],pois:mpois,u:.3,rest:true});life.add('pom',D,[.02,.98,.44,.6],{depth:[.42,.75],pois:mpois});
+    life.add('persian',D,[.02,.98,.5,.64],{depth:[.42,.75],pois:mpois,u:.85,rest:true});
+    life.add('alpaca',D,[.02,.98,.42,.46],{depth:[.42,.75],u:.2,pois:[{u:.3,v:.44,act:'rest'},{u:.7,v:.45,act:'rest'}]});
+    life.add('bunny',F,[.02,.98,.78,.88],{depth:[.72,.9],pois:fpois,u:.55});
+    life.sitter('bunny2',D,.3,.57,{dir:1,lim:[.22,.4]});
+    life.add('hedgehog',D,[.02,.98,.56,.66],{depth:[.42,.66],pois:[{u:.35,v:.62},{u:.5,v:.64},{u:.66,v:.6}]});
+    life.occluder(D,[-.01,.585,.3,1.01],.665,.05,mk.meadow,true);life.occluder(D,[.56,.63,1.01,1.01],.69,.05,mk.meadow,true);
+    life.butterflies(D,[[.12,.6],[.2,.64],[.08,.66],[.3,.58],[.45,.62],[.62,.62],[.75,.64],[.88,.6],[.85,.42],[.92,.3],[.18,.48]],4);life.butterflies(F,[[.1,.86],[.3,.88],[.48,.85],[.62,.87],[.85,.86],[.72,.8]],4);
+    life.petals(F,[[.19,.37,.042],[.72,.52,.04],[.44,.29,.039]],[.74,.92],10);life.petals(D,[[.10,.50,.05],[.35,.27,.043],[.90,.16,.046]],[.42,.9],5);
+    life.pageWalker=life.cast.find(function(a){return a.sp==='hedgehog';});life.pageActors=['hedgehog','pom','bunny'].map(function(sp){return life.cast.find(function(a){return a.sp===sp&&a.band===D;});}).filter(Boolean);
+    }).catch(console.error);}).catch(console.error);
+  addEventListener('resize',function(){size();scan();});addEventListener('mh-view',scan);
+  addEventListener('mh-book-layout',function(){measureDirty=true;});
+  addEventListener('mh-letter-flight',function(){measureDirty=true;});
+  if(document.fonts)document.fonts.ready.then(function(){measureDirty=true;});
+  if(window.ResizeObserver)new ResizeObserver(function(){measureDirty=true;}).observe(document.querySelector('main'));
+  scan();
+})();
