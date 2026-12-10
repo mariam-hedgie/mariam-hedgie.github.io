@@ -58,7 +58,7 @@
   var SPEC={'polarbear-walk':{gait:'walk',speed:.007,rate:.5,fluff:.7,size:.052,bear:true},penguin:{gait:'waddle',speed:.006,rate:1.5,fluff:.3,size:.026},alpaca:{gait:'walk',speed:.008,rate:.6,fluff:.7,size:.06},llama:{gait:'walk',speed:.009,rate:.6,fluff:.5,size:.062},fennec:{gait:'trot',speed:.02,rate:1.2,fluff:.5,size:.05},koala:{gait:'sit',size:.05,fluff:.3},otter:{gait:'sit',size:.06,fluff:.3},arcticfox:{gait:'trot',speed:.018,rate:1,fluff:.8,size:.045},polarbear:{gait:'sit',speed:0,rate:0,fluff:.4,size:.036},snowhare:{gait:'sit',speed:0,rate:0,fluff:.4,size:.034},bunny:{gait:'hop',speed:0.05,rate:1.2,fluff:.5,size:0.07},pom:{gait:'trot',speed:0.03,rate:1.7,fluff:1,size:0.075},
     persian:{gait:'walk',speed:0.016,rate:.7,fluff:.9,size:0.085},hedgehog:{gait:'shuffle',speed:0.012,rate:2.2,fluff:.3,size:0.05},
     fox:{gait:'trot',speed:0.03,rate:1.5,fluff:.5,size:0.06},redpanda:{gait:'walk',speed:0.016,rate:.8,fluff:.6,size:0.06},
-    snowleopard:{gait:'walk',speed:0.008,rate:.6,fluff:.6,size:.045,cute:1.17}};SPEC['polarbear-walk'].cute=1.15;SPEC.polarbear.cute=1.14;SPEC.bunny2={gait:'sit',size:.032,fluff:.5};SPEC['enaga-perched']={gait:'sit',size:.02,fluff:.2};
+    snowleopard:{gait:'walk',speed:0.008,rate:.6,fluff:.6,size:.045,cute:1.17,stride:.6}};/* the snow leopard takes shorter steps so it walks tall instead of stalking low */SPEC['polarbear-walk'].cute=1.15;SPEC.polarbear.cute=1.14;SPEC.bunny2={gait:'sit',size:.032,fluff:.5};SPEC['enaga-perched']={gait:'sit',size:.02,fluff:.2};
 
   function Life(world,imgs){this.w=world;this.imgs=imgs;this.cast=[];this.occ=[];this.T=0;this.P={x:-1e4,y:-1e4,t:-1e9,v:0};this.scrollKick=0;var self=this,lastY=scrollY;
     addEventListener('pointermove',function(e){var now=performance.now(),dt=Math.max(16,now-self.P.t);self.P.v=Math.hypot(e.clientX-self.P.x,e.clientY-self.P.y)/dt*1000;self.P.x=e.clientX;self.P.y=e.clientY;self.P.t=now;},{passive:true});
@@ -338,12 +338,12 @@
       }
       var span=mx(-.20,1.24,k),uu=(tr.dir>0?span:1-span)+b.ox*tr.dir;
       var v=mx(tr.v0,tr.v1,sstep(0,1,k))+b.oy;
-      var phase=(f.t*.9+b.ph+i*.31)%1, flap=sstep(0,.08,phase)*(1-sstep(.45,.56,phase));
-      var beat=.5+.5*S((f.t+b.ph)*TAU*6);
-      var x=r[0]+uu*Wp,y=r[1]+v*r[3]-S(phase*TAU)*Wp*.006,bw=Wp*.026;
+      var phase=(f.t*.42+b.ph+i*.31)%1, flap=sstep(0,.12,phase)*(1-sstep(.3,.44,phase));   // flap-and-glide: a short burst of wingbeats, then a long glide with wings tucked
+      var beat=sstep(.15,.85,.5+.5*S((f.t+b.ph)*TAU*3.2));   // slower beats, eased at each end
+      var x=r[0]+uu*Wp,y=r[1]+v*r[3]-S(phase*TAU)*Wp*.004,bw=Wp*.026;
       if(x<-bw*2||x>view.W+bw*2||y<-100||y>view.H+100)return;
       b.vis=dmp(b.vis==null?1:b.vis,view.clear(x-bw,y-bw,x+bw,y+bw)?1:.3,5,dt);
-      var base={x:x,y:y,face:tr.dir,bg:f.band,rect:r,feet:1,grass:0,nzo:b.nzo,haze:.08,jig:[0,0],pitch:-S(phase*TAU)*6,anchorPitch:true};
+      var base={x:x,y:y,face:tr.dir,bg:f.band,rect:r,feet:1,grass:0,nzo:b.nzo,haze:.08,jig:[0,0],pitch:-S(phase*TAU)*4,anchorPitch:true};
       var weights=[flap*(1-beat),flap*beat,1-flap];
       blendPoses(self.w,[b.up,b.dn,b.fo].map((body,i)=>({body:body,o:{...base,w:bw*b.poseWidths[i],alpha:weights[i]}})),b.vis);
     });
@@ -452,7 +452,7 @@
         a.next_=a.st==='go'&&!a.yielding&&a.hops<4;if(a.hk>=1){a.hopping=false;a.lastEnd=a.t;if(a.st==='go'&&a.hops>Pt.rnd(2,5)){a.st='rest';a.t=0;a.wait=Pt.rnd(2,5);a.hops=0;a.lastEnd=null;}
           else if(a.st==='go'&&!a.yielding){a.hopping=true;a.hk=0;a.chain=true;a.hops++;}}}   // chain straight into the next hop from the crouch
       if(dt)a.vel=a.hopping?a.S.speed:0;}
-    else{a.ph+=step/(STRIDE[g]*a.S.size*mx(.75,1.12,dz));a.u+=a.dir*step;}
+    else{a.ph+=step/(STRIDE[g]*(a.S.stride||1)*a.S.size*mx(.75,1.12,dz));a.u+=a.dir*step;}
     a.v=dmp(a.v,a.tv,a.hurry<.9?.6:.18,dt);
     if(dt&&this.crowds(a,view,u,a.slope?a.slope(u):v,a.u,a.slope?a.slope(a.u):a.v)){a.u=pu;a.v=pv;a.vel=0;if(a.hopping){a.hopping=false;a.hk=0;}a.yieldT=.8;a.yielding=true;a.hardStuck=(a.hardStuck||0)+dt;if(a.hardStuck>2.5&&a.st==='go'){a.hardStuck=0;this.turnOrWait(a,a.u);}}else if(dt)a.hardStuck=0;   // rule: a step may never push it further into another animal or object; boxed in for a while, it turns back
     if(dt&&a.mayLeave==null)a.mayLeave=true;   // never turn round in view: leave by the edge or the mist
@@ -486,8 +486,8 @@
       else{var sniff=a.st==='rest';headT=sniff?8+S(T*13)*1.2:0;earT=S(T*.8+a.nzo[1]*5)*5;}}
     else if(g==='waddle'){var wd=S(a.ph*TAU),idl=1-cyc,fb=Math.pow(Math.max(0,S(T*.8+a.nzo[1]*9)),10);o.pitch+=wd*7*cyc+S(T*2.6+a.nzo[0]*6)*4.5*idl;o.lift=Math.abs(wd)*hb*.03*cyc;pose.feet={rot:wd*10*cyc};pose.flipper={rot:-10-12*Math.abs(wd)*cyc+S(T*1.3)*3+S(T*15)*16*fb*idl};   // standing still it rocks side to side and now and then flaps its flippers
     headT=-wd*3*cyc+S(T*.5+a.nzo[0]*5)*4;}
-    else{var G=GAIT[a.S.bear||a.sp==='redpanda'?'couplet':g==='walk'?'walk':g==='trot'?'trot':'shuffle'],st_=a.sp==='snowleopard'?.68:a.S.bear?.76:G.stance,Sn=STRIDE[g]*.8;
-      a.plan=[];for(var nm in G.off){var R_=rg[nm];if(!R_||!R_.leg)continue;var p_=((a.ph-G.off[nm])%1+1)%1,f_=st_,xo,yo,SS=STRIDE[g];
+    else{var G=GAIT[a.S.bear||a.sp==='redpanda'?'couplet':g==='walk'?'walk':g==='trot'?'trot':'shuffle'],st_=a.sp==='snowleopard'?.62:a.S.bear?.76:G.stance,Sn=STRIDE[g]*.8*(a.S.stride||1);
+      a.plan=[];for(var nm in G.off){var R_=rg[nm];if(!R_||!R_.leg)continue;var p_=((a.ph-G.off[nm])%1+1)%1,f_=st_,xo,yo,SS=STRIDE[g]*(a.S.stride||1);
         a.contacts=a.contacts||{};
         var cycle=Math.floor(a.ph-G.off[nm]),contact=a.contacts[nm],stride=SS*w/Wp;
         if(!contact||contact.dir!==a.dir||contact.cycle!==cycle){
@@ -556,7 +556,7 @@
     if(!a.trip.sky){a.trip.sky=1;a.trip.v0=skyV(view,r,a.trip.v0);a.trip.v1=skyV(view,r,a.trip.v1);}
     var tr=a.trip,k=a.t/tr.T,uu=tr.dir>0?mx(-.08,1.08,k):mx(1.08,-.08,k),vv=mx(tr.v0,tr.v1,sstep(0,1,k))+S(k*TAU*tr.wob)*.025;
     var x=r[0]+uu*Wp,y=r[1]+vv*r[3];if(y<-200||y>view.H+200)return;
-    var beat=(a.t%5)<1.6;a.bw=dmp(a.bw||0,beat?1:0,6,dt);var flap=mx(-.25+S(a.t*1.1)*.08,S(a.t*TAU*1.7),a.bw),fw=a.body;fw.pose={wingN:{rot:-18*flap},wingF:{rot:-14*flap},head:{rot:S(a.t*.9)*3},tail:{rot:3*flap}};
+    var beat=(a.t%5)<1.6;a.bw=dmp(a.bw||0,beat?1:0,3,dt);var flap=mx(-.25+S(a.t*1.1)*.08,S(a.t*TAU*1.15),a.bw),fw=a.body;fw.pose={wingN:{rot:-18*flap},wingF:{rot:-14*flap},head:{rot:S(a.t*.9)*3},tail:{rot:3*flap}};
     var TBf=view.text||[],ov=false,bw=Wp/(r[4]||1)*o.size;for(var ti=0;ti<TBf.length;ti++){var zf=TBf[ti];if(x+bw*.5>zf[0]&&x-bw*.5<zf[2]&&y+bw*.3>zf[1]&&y-bw*.45<zf[3]){ov=true;break;}}a.vis=dmp(a.vis==null?1:a.vis,ov?.4:1,3,dt);
     fw.draw({alpha:a.vis,x:x,y:y,w:Wp/(r[4]||1)*o.size,face:tr.dir,pitch:-flap*2+C(k*TAU*tr.wob)*5,bg:a.band,rect:r,feet:1,nzo:a.nzo,haze:.1,jig:[0,0]});};
 
