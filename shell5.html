@@ -414,7 +414,8 @@ h3.sub{font-size:16px;color:var(--accent-ink);margin:26px 0 4px}
 .m-owlg{right:-38px;bottom:-12px;width:60px}
 #home-edu{position:relative}
 .m-hedge{right:22px;top:-46px;width:62px}
-.m-mouse2,.m-fox,.m-owlg{bottom:-14px}@media (max-width:600px){.m-mouse2,.m-fox,.m-owlg{right:-8px;width:46px}.m-hedge{width:50px;top:-38px}}
+.m-mouse2,.m-fox,.m-owlg{right:22px;bottom:calc(100% - 7px);top:auto}   /* sits on the title card's top edge, paws on the glass, never hanging in the air */
+@media (max-width:600px){.m-mouse2,.m-fox,.m-owlg{right:14px;width:46px}.m-hedge{width:50px;top:-38px}}
 html.paused .pm img{animation:none}
 .down{white-space:nowrap}
 @media (max-width:600px){.down{font-size:11.5px!important;padding:9px 14px!important;letter-spacing:.06em}}
@@ -599,6 +600,37 @@ html.paused .rv,html.paused .rv-k>*{opacity:1!important;transform:none!important
 .clist a:hover{color:var(--accent-ink)}.clist a:hover .ca{transform:translateX(4px)}
 @media (max-width:500px){.clist a{grid-template-columns:5.2rem minmax(0,1fr) auto;gap:8px}.clist .cv{font-size:15px}}
 @media (max-width:760px){.rows.clip>div:nth-child(n+4){display:none}.rows.clip.open>div{display:grid}.showall{all:unset;display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 16px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);background:var(--glow);cursor:pointer}.showall:focus-visible{outline:2.5px solid var(--text);outline-offset:2px}}
+
+/* ---- detail card: centred glass panel that grows out of the clicked card ---- */
+.wtab[hidden]{display:none!important}
+html.dt-open{overflow:hidden}
+#detail{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:clamp(12px,4vw,48px);background:color-mix(in srgb,var(--bg) 34%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#detail[hidden]{display:none}
+.dt-card{position:relative;display:flex;flex-direction:column;width:min(760px,100%);max-height:min(86vh,880px);border-radius:28px;overflow:hidden;transform-origin:center;
+  background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(255,250,253,.56));-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.75);box-shadow:0 40px 90px -30px rgba(70,40,100,.45),0 8px 24px -12px rgba(70,40,100,.25),inset 0 1px 0 rgba(255,255,255,.9);color:var(--text)}
+[data-mode="dark"] .dt-card{background:linear-gradient(155deg,rgba(52,46,84,.82),rgba(30,26,52,.7));border-color:rgba(255,255,255,.14);box-shadow:0 40px 90px -30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.dt-in{overflow:auto;overscroll-behavior:contain;padding:clamp(26px,3.6vw,44px) clamp(22px,3.6vw,44px) clamp(24px,3vw,36px)}
+.dt-in .pd-t{padding-right:44px}
+.dt-in .pd-img{display:none}
+.dt-x{position:absolute;top:14px;right:14px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(80,60,110,.14);background:rgba(255,255,255,.66);color:var(--text);cursor:pointer;transition:background-color .2s,transform .2s}
+.dt-x:hover{background:#fff;transform:rotate(90deg)}.dt-x:focus-visible{outline:2.5px solid var(--text);outline-offset:2px}
+[data-mode="dark"] .dt-x{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}[data-mode="dark"] .dt-x:hover{background:rgba(255,255,255,.2)}
+.lifted{opacity:0!important;transition:none!important}
+@media (max-width:600px){.dt-card{max-height:90vh;border-radius:22px}}
+
+/* ---- one rule for what can be clicked ----
+   Opens a detail card: title ends in an arrow, the whole item lifts and brightens on hover, pointer cursor.
+   Leaves the site: a pill with an icon (Paper, Code, GitHub...). Neither: plain text that never reacts to hover. */
+.feat,.tile,.rows>div.click,.role.click{cursor:pointer;transition:background-color .25s,transform .25s var(--ease),box-shadow .25s}
+.feat:hover,.tile:hover,.rows>div.click:hover,.role.click:hover{transform:translateY(-2px);background:color-mix(in srgb,#fff 42%,transparent);box-shadow:0 10px 26px -16px rgba(70,40,100,.35)}
+[data-mode="dark"] :is(.feat,.tile,.rows>div.click,.role.click):hover{background:rgba(255,255,255,.07);box-shadow:0 10px 26px -16px rgba(0,0,0,.6)}
+.feat h3::after,.tile h4::after{content:" →";font-family:var(--font);font-size:.8em;color:var(--accent-ink);opacity:.55;transition:opacity .2s}
+:is(.feat,.tile,.rows>div.click,.role.click):hover :is(h3,h4,dt)::after{opacity:1}
+.feat .more-hint{display:none}
+.rows>div:not(.click),.pub{cursor:default}
+.rows>div:not(.click):hover,.pub:hover{background:none;transform:none;box-shadow:none}
+@media (hover:none){.feat:hover,.tile:hover,.rows>div.click:hover,.role.click:hover{transform:none;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -674,22 +706,43 @@ html.paused .rv,html.paused .rv-k>*{opacity:1!important;transform:none!important
     });
   });
   document.querySelectorAll('.showall').forEach(function(bt){bt.addEventListener('click',function(){var l=bt.previousElementSibling,o=!l.classList.contains('open');l.classList.toggle('open',o);bt.setAttribute('aria-expanded',String(o));bt.textContent=o?'Show fewer':'Show all '+l.children.length;window.dispatchEvent(new Event('mh-view'));});});
-  /* details open in place: the card or row grows to show them, and the rest of the page dims */
-  var dr=document.getElementById('drawer'),openItem=null,dim=document.createElement('div');dim.id='dimmer';document.body.appendChild(dim);
-  var items=document.querySelectorAll('.feat,.tile,.rows>div.click,.role.click');items.forEach(function(el,i){el.style.viewTransitionName='it'+i;});
+  /* details: the card lifts out and grows into a centred glass panel; closing shrinks it back into the card it came from */
+  var dr=document.getElementById('drawer'),openItem=null,openBtn=null,busy=false,saved=0;
+  var lay=document.createElement('div');lay.id='detail';lay.hidden=true;
+  lay.innerHTML='<div class="dt-card" role="dialog" aria-modal="true" aria-labelledby="dt-title"><button type="button" class="dt-x" aria-label="Close details"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><div class="dt-in pd"></div></div>';
+  document.body.appendChild(lay);
+  var card=lay.querySelector('.dt-card'),inner=lay.querySelector('.dt-in'),xb=lay.querySelector('.dt-x');
   function hostOf(b){return b.closest('.feat,.tile,.rows>div,.role');}
-  function swap(fn,after){if(document.startViewTransition&&!root.classList.contains('paused')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var t=document.startViewTransition(fn);t.ready.catch(function(){});t.finished.catch(function(){});t.updateCallbackDone.then(after||function(){},after||function(){});}else{fn();if(after)after();}}
-  function shut(it){it.classList.remove('open');var x=it.querySelector(':scope>.xd');if(x)x.remove();var b=it.querySelector('.pj-more');if(b)b.setAttribute('aria-expanded','false');}
-  function closeItem(back){if(!openItem)return;var it=openItem;openItem=null;swap(function(){shut(it);root.classList.remove('focus');},function(){if(back){var b=it.querySelector('.pj-more');if(b)b.focus({preventScroll:true});}window.dispatchEvent(new Event('mh-view'));});}
-  function openFor(b){var it=hostOf(b);if(openItem===it){closeItem(true);return;}var src=dr.querySelector('.pd[data-pj="'+b.dataset.pj+'"]');if(!src)return;var prev=openItem;openItem=it;
-    swap(function(){if(prev)shut(prev);var x=document.createElement(it.matches('.rows>div')?'dd':'div');x.className='xd';
-      x.innerHTML='<div class="xd-in">'+src.innerHTML+'<button type="button" class="xd-close">Close</button></div>';it.appendChild(x);it.classList.add('open');root.classList.add('focus');b.setAttribute('aria-expanded','true');},
-    function(){var t=it.querySelector('.xd .pd-t');if(t)t.focus({preventScroll:true});it.querySelector('.xd-close').addEventListener('click',function(e){e.stopPropagation();closeItem(true);});
-      var r=it.getBoundingClientRect();if(r.bottom>innerHeight-20||r.top<90)it.scrollIntoView({behavior:root.classList.contains('paused')?'auto':'smooth',block:r.height>innerHeight-140?'start':'nearest'});window.dispatchEvent(new Event('mh-view'));});}
-  document.querySelectorAll('.pj-more').forEach(function(b){b.setAttribute('aria-expanded','false');b.removeAttribute('aria-haspopup');b.addEventListener('click',function(){openFor(b);});});
-  document.addEventListener('click',function(e){if(openItem&&!openItem.contains(e.target)&&!e.target.closest('.nav'))closeItem(false);});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openItem)closeItem(true);});
-  window.addEventListener('hashchange',function(){if(openItem){shut(openItem);openItem=null;root.classList.remove('focus');}});
+  function calm(){return root.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches;}
+  var EASE='cubic-bezier(.22,.9,.24,1)';
+  function from(r,F){return 'translate('+((r.left+r.width/2)-(F.left+F.width/2))+'px,'+((r.top+r.height/2)-(F.top+F.height/2))+'px) scale('+Math.max(.05,r.width/F.width)+','+Math.max(.05,r.height/F.height)+')';}
+  function openFor(b){if(busy)return;var it=hostOf(b),src=dr.querySelector('.pd[data-pj="'+b.dataset.pj+'"]');if(!it||!src)return;
+    openItem=it;openBtn=b;inner.innerHTML=src.innerHTML;inner.scrollTop=0;var t=inner.querySelector('.pd-t');if(t)t.id='dt-title';
+    saved=scrollY;lay.hidden=false;root.classList.add('dt-open','modal');b.setAttribute('aria-expanded','true');
+    var F=card.getBoundingClientRect(),S=it.getBoundingClientRect();it.classList.add('lifted');
+    if(!calm()){busy=true;
+      lay.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
+      card.animate([{transform:from(S,F),borderRadius:'18px',opacity:.55},{transform:'none',borderRadius:'28px',opacity:1}],{duration:480,easing:EASE});
+      inner.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,delay:230,easing:'ease-out',fill:'backwards'});
+      xb.animate([{opacity:0},{opacity:1}],{duration:240,delay:260,fill:'backwards'}).finished.then(function(){busy=false;},function(){busy=false;});}
+    (t||xb).focus({preventScroll:true});}
+  function closeItem(back){if(!openItem||busy)return;var it=openItem,b=openBtn;
+    function done(){lay.hidden=true;root.classList.remove('dt-open','modal');it.classList.remove('lifted');b.setAttribute('aria-expanded','false');openItem=null;openBtn=null;busy=false;inner.innerHTML='';
+      if(back)b.focus({preventScroll:true});window.dispatchEvent(new Event('mh-view'));}
+    if(calm()){done();return;}
+    busy=true;var F=card.getBoundingClientRect(),S=it.getBoundingClientRect();
+    inner.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'});xb.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});
+    lay.animate([{opacity:1},{opacity:0}],{duration:380,delay:80,easing:'ease-in',fill:'forwards'});
+    card.animate([{transform:'none',borderRadius:'28px',opacity:1},{transform:from(S,F),borderRadius:'18px',opacity:.4}],{duration:400,delay:60,easing:'cubic-bezier(.5,0,.75,.2)',fill:'forwards'})
+      .finished.then(function(){card.getAnimations().concat(inner.getAnimations(),xb.getAnimations(),lay.getAnimations()).forEach(function(x){x.cancel();});done();},done);}
+  document.querySelectorAll('.pj-more').forEach(function(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-haspopup','dialog');b.addEventListener('click',function(e){e.stopPropagation();openFor(b);});});
+  xb.addEventListener('click',function(){closeItem(true);});
+  lay.addEventListener('click',function(e){if(e.target===lay)closeItem(true);});   // a click outside the card closes it
+  document.addEventListener('keydown',function(e){if(!openItem)return;
+    if(e.key==='Escape'){e.preventDefault();closeItem(true);return;}
+    if(e.key==='Tab'){var f=[...card.querySelectorAll('a[href],button,[tabindex]:not([tabindex="-1"])')];if(!f.length)return;var i=f.indexOf(document.activeElement);   // keep focus inside the card
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}});
+  window.addEventListener('hashchange',function(){if(openItem){busy=false;var c=calm;calm=function(){return true;};closeItem(false);calm=c;}});
 
 
 })();
@@ -718,14 +771,21 @@ html.paused .rv,html.paused .rv-k>*{opacity:1!important;transform:none!important
 /* experience koala */
 (function(){
   var v=document.getElementById('v-work');if(!v)return;
-  var k=document.createElement('div');k.className='koala';k.setAttribute('aria-hidden','true');
+  var k=document.createElement('div');k.className='koala';k.setAttribute('aria-hidden','true');k.style.opacity='0';
   k.innerHTML='<div class="kb"><div class="kh"><div class="teddy" style="animation:none"><img src="%%KOALA%%" alt="" width="520" height="621"><span class="eye k"><i></i></span></div></div></div>';
   v.appendChild(k);var eye=k.querySelector('.eye'),cur=null,lastX=0,root=document.documentElement;
   function calm(){return root.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches;}
-  function sit(card,hop){if(!card||!card.offsetParent)return;var vr=v.getBoundingClientRect(),r=card.getBoundingClientRect(),x=r.right-vr.left-84,y=r.top-vr.top-58;
+  // it perches on a card's top edge, at a spot where it covers no text (right corner, left corner or middle); if none is free it stays put
+  var rng=document.createRange();
+  function textRects(){var out=[];v.querySelectorAll('[role=tabpanel]:not([hidden]) :is(h2,h3,h4,p,dt,dd,a,button,span,li,em,i,b), .vhead :is(h1,p), .idx button').forEach(function(el){if(el.closest('.koala'))return;rng.selectNodeContents(el);for(var q of rng.getClientRects())if(q.width&&q.height)out.push(q);});return out;}
+  function spot(card){var vr=v.getBoundingClientRect(),r=card.getBoundingClientRect(),W=k.offsetWidth||64,H=k.offsetHeight||76,T=textRects(),xs=[r.right-W-20,r.left+20,r.left+r.width/2-W/2];
+    for(var i=0;i<xs.length;i++){var L=xs[i]+W*.12,R=xs[i]+W*.88,top=r.top-H+12,bot=r.top+12;   // its paws dip just over the edge
+      if(!T.some(function(q){return L<q.right+6&&R>q.left-6&&top<q.bottom+4&&bot>q.top-4;}))return [xs[i]-vr.left,top-vr.top];}
+    return null;}
+  function sit(card,hop){if(!card||!card.offsetParent)return false;var p=spot(card);if(!p)return false;var x=p[0],y=p[1];k.style.opacity='';
     if(hop&&!calm()&&card!==cur){k.classList.remove('hop');void k.offsetWidth;k.classList.add('hop');}
-    lastX=x;cur=card;k.style.setProperty('--kx',x+'px');k.style.setProperty('--ky',y+'px');}
-  var sel='.feat,.tile,.role,.rows>div.click,.pub,.pj-group li';
+    lastX=x;cur=card;k.style.setProperty('--kx',x+'px');k.style.setProperty('--ky',y+'px');return true;}
+  var sel='.feat,.tile,.role,.rows>div.click';   // only cards that open; never on top of a publication or a list
   var follow=0,shyT=0;
   v.addEventListener('pointerover',function(e){var c=e.target.closest(sel);if(!c||!v.contains(c)||c===cur)return;clearTimeout(follow);follow=setTimeout(function(){if(!k.classList.contains('duck'))sit(c,true);},900);});
   addEventListener('pointermove',function(ev){if(!v.offsetParent)return;var r=eye.getBoundingClientRect(),dx=ev.clientX-(r.left+r.width/2),dy=ev.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(1,d/120)*r.width*.22;
@@ -733,8 +793,9 @@ html.paused .rv,html.paused .rv-k>*{opacity:1!important;transform:none!important
     var near=d<120;if(near){k.classList.add('duck');clearTimeout(shyT);shyT=setTimeout(function(){k.classList.remove('duck');},1600);}
     if(near||d>420){eye.style.setProperty('--ex','0px');eye.style.setProperty('--ey',(r.width*.18).toFixed(2)+'px');}
     },{passive:true});
-  function first(){var c=v.querySelector('[role=tabpanel]:not([hidden]) :is('+sel+')')||v.querySelector(sel);cur=null;sit(c,false);}
-  window.addEventListener('mh-view',function(){setTimeout(first,60);});addEventListener('resize',function(){if(cur)sit(cur,false);});
+  function first(){cur=null;var cs=[...v.querySelectorAll('[role=tabpanel]:not([hidden]) :is('+sel+')')].filter(function(c){var r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;});
+    if(!cs.some(function(c){return sit(c,false);}))k.style.opacity='0';}   // no card with a free edge (Awards, Publications): it stays out of sight
+  window.addEventListener('mh-view',function(){setTimeout(first,60);});addEventListener('resize',function(){if(cur){var c=cur;cur=null;sit(c,false);}});
   v.addEventListener('click',function(e){if(e.target.closest('[role=tab]'))setTimeout(first,80);});
   setTimeout(first,400);
 })();

@@ -72,7 +72,7 @@
       u:opt.u!=null?opt.u:Pt.rnd(area[0],area[1]),v:opt.v!=null?opt.v:Pt.rnd(area[2],area[3]),tv:0,dir:opt.oneWay||(Math.random()<.5?1:-1),st:'go',t:0,wait:0,bout:Pt.rnd(3,7),ph:Math.random(),vel:0,
       sp_:{},lastLift:0,nzo:[Math.random(),Math.random()]};a.tv=a.v;if(a.st0){a.st='rest';a.wait=Pt.rnd(6,12);a.act='sniff';}a.body=new Pt.Body(this.w,this.imgs[sp],RIGS[sp]);if(sp==='bunny'){a.crouch=new Pt.Body(this.w,this.imgs['bunny-crouch'],RIGS['bunny-crouch']);a.leap=new Pt.Body(this.w,this.imgs['bunny-leap'],RIGS['bunny-leap']);}this.cast.push(a);return a;};
   // drop a walker at a random free spot. At the start anywhere; later only where it is out of sight but about to scroll into view.
-  Life.prototype.free=function(a,u,v){for(var i=0;i<this.cast.length;i++){var o=this.cast[i];if(o===a||o.kind||o.band!==a.band||o.st==='away'||o.u==null)continue;
+  Life.prototype.free=function(a,u,v){for(var i=0;i<this.cast.length;i++){var o=this.cast[i];if(o===a||o.band!==a.band||o.u==null||!(o.area&&!o.kind||o.kind==='sitter'&&!o.branch||o.kind==='thing'&&!o.aloft)||o.st==='away')continue;
       if(Math.abs(o.u-u)<.13&&Math.abs(o.v-v)<.09)return false;}return true;};
   Life.prototype.drop=function(a,view,anywhere){var ar=a.area,r=view.rect(a.band),H=view.H,below=r[1]+r[3]>H,best=null;
     for(var i=0;i<40;i++){var u=Pt.rnd(Math.max(ar[0],.03),Math.min(ar[1],.97)),v=a.slope?a.slope(u):Pt.rnd(ar[2],ar[3]),y=r[1]+v*r[3];
@@ -102,11 +102,20 @@
     return a.sp==='owl'?0:a.kind==='sitter'||a.kind==='thing'?1:a.area?2:a.kind==='flock'?3:a.sp==='flyer'?4:5;
   }
   function shifted(box,x,y){return [box[0]+x,box[1]+y,box[2]+x,box[3]+y];}
+  // Rule 1 of the ground: nobody stands on top of anybody. Every grounded body (walkers, sitters on the ground, objects) keeps its box clear of the others,
+  // at any depth. A move is refused when it would make the overlap with anyone bigger than it was. Birds, butterflies and branch sitters are exempt.
+  function solid(o){return o.st!=='away'&&!o.branch&&!o.aloft&&(o.area&&!o.kind||o.kind==='sitter'||o.kind==='thing');}
+  Life.prototype.footprint=function(a,view,u,v){var r=view.rect(a.band),Wp=r[2],dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1),w=Wp/(r[4]||1)*a.S.size*mx(.75,1.12,dz),hb=w*a.body.ar,gx=r[0]+u*Wp,gy=r[1]+v*r[3];return [gx-w*.42,gy-hb*.95,gx+w*.42,gy+2];};
+  function lap(a,b){var x=Math.min(a[2],b[2])-Math.max(a[0],b[0]),y=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return x>0&&y>0?x*y:0;}
+  Life.prototype.crowds=function(a,view,u0,v0,u1,v1){if(u0===u1&&v0===v1)return false;var A=this.footprint(a,view,u0,v0),B=this.footprint(a,view,u1,v1),before=0,after=0,band=view.rect(a.band)[1];
+    for(var i=0;i<this.cast.length;i++){var o=this.cast[i];if(o===a||o.band!==a.band||!o.screenBox||!solid(o))continue;var q=shifted(o.screenBox,0,band-(o.boxY??band)),pad=3;q=[q[0]+pad*2,q[1]+pad*2,q[2]-pad*2,q[3]-pad];   // its box, a little trimmed of drawing padding
+      before+=lap(A,q);after+=lap(B,q);}
+    return after>before+.5;};
   // the nearest animal standing in its lane just ahead (same band, feet at about the same depth), or null
   Life.prototype.blockerAhead=function(a){var m=a.screenBox;if(!m)return null;var cx=(m[0]+m[2])/2,w=m[2]-m[0],h=m[3]-m[1],look=a.dir>0?[cx,m[1],m[2]+w*.3,m[3]]:[m[0]-w*.3,m[1],cx,m[3]],best=null,bd=1e9;
     for(var i=0;i<this.cast.length;i++){var o=this.cast[i],b=o.screenBox;if(o===a||o.band!==a.band||!b||!(o.area&&!o.kind||o.kind==='sitter'||o.kind==='thing'&&!o.aloft)||o.st==='away'||o.branch)continue;
       var ox=(b[0]+b[2])/2;if((ox-cx)*a.dir<=0)continue;
-      if(Math.abs(b[3]-m[3])>Math.max(h,b[3]-b[1])*.35)continue;   // a different depth: they pass in front or behind
+      if(Math.abs(b[3]-m[3])>Math.max(h,b[3]-b[1])*.9)continue;   // only someone well above or below its line can be passed
       if(!intersects(look,b,2))continue;var d=Math.abs(ox-cx);if(d<bd){bd=d;best=o;}}
     return best;};
   // after waiting a moment: on open ground it steps to a nearer or farther lane; on a ridge (or facing a sitter) it turns back the way it came
@@ -423,6 +432,7 @@
     }
     a.vel=dmp(a.vel,tgt,tgt>a.vel?.85:1.7,dt);
     var g=a.S.gait,pace=a.vel/a.S.speed,go=pace>.05||!!a.hopping,cyc=clamp(pace,0,1);
+    var pu=a.u,pv=a.v;   // where it stood, in case this step is not allowed
     // ---- move: the step cycle follows the distance covered
     var step=visit&&visit.stage==='brake'?Math.min(a.vel*dt,Math.max(0,(visit.point.u-a.u)*a.dir)):a.vel*dt;
     if(g==='hop'){var hopLen=STRIDE.hop*a.S.size*mx(.75,1.12,dz);
@@ -433,6 +443,7 @@
       if(dt)a.vel=a.hopping?a.S.speed:0;}
     else{a.ph+=step/(STRIDE[g]*a.S.size*mx(.75,1.12,dz));a.u+=a.dir*step;}
     a.v=dmp(a.v,a.tv,a.hurry<.9?.6:.18,dt);
+    if(dt&&this.crowds(a,view,u,a.slope?a.slope(u):v,a.u,a.slope?a.slope(a.u):a.v)){a.u=pu;a.v=pv;a.vel=0;if(a.hopping){a.hopping=false;a.hk=0;}a.yieldT=.8;a.yielding=true;a.hardStuck=(a.hardStuck||0)+dt;if(a.hardStuck>2.5&&a.st==='go'){a.hardStuck=0;if(a.visit){a.visit.point.taken=null;a.visit=null;}a.st='turn';a.t=0;a.turnK=0;a.turnAt=a.u;}}else if(dt)a.hardStuck=0;   // rule: a step may never push it further into another animal or object; boxed in for a while, it turns back
     if(dt&&a.mayLeave==null)a.mayLeave=true;   // never turn round in view: leave by the edge or the mist
     var endU=a.dir>0?ar[1]:ar[0],hiddenEnd=a.mayLeave&&(a.dir>0?ar[1]>=.97:ar[0]<=.03);   // only the painting's own edges hide a leaving animal
     if(dt&&!hiddenEnd&&!a.leaving&&a.st!=='turn'&&(a.u-endU)*a.dir>0){if(a.visit){a.visit.point.taken=null;a.visit=null;}a.st='turn';a.t=0;a.turnK=0;a.turnAt=endU;}   // an end in plain view: it stops and turns back, it never fades out
