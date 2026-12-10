@@ -73,10 +73,14 @@
     life.flock(M,5);
     life.flyer(M,{size:.03});
     var glow=new Glow(document.getElementById('glow'));
+    var HR=null;function homeRange(){if(HR!=null)return HR;var hv=document.getElementById('v-home');if(!hv)return HR=0;var cur=document.querySelector('[id^="v-"]:not([hidden])');
+      if(cur&&cur!==hv){cur.hidden=true;hv.hidden=false;}var y=scrollY;HR=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+      if(cur&&cur!==hv){hv.hidden=true;cur.hidden=false;if(scrollY!==y)scrollTo(0,y);}return HR;}   /* Home's scroll length at this window size, read in one layout pass */
+    addEventListener('resize',function(){HR=null;});addEventListener('mh-view',function(){HR=null;});
     size();var last=performance.now();
     function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;paused=root.classList.contains('paused')||root.classList.contains('modal')||document.hidden;life.frozen=paused;if(paused)dt=0;night=root.getAttribute('data-mode')==='dark'?1:0;if(paused)nightT=night;{
         var sy=scrollY,previousWY=WY;
-        var scrollRange=document.documentElement.scrollHeight-H;
+        var scrollRange=Math.max(document.documentElement.scrollHeight-H,homeRange());   /* every page moves the scenery at Home's pace, so short pages don't race */
         var target=scrollRange>10?Painted.clamp(sy/scrollRange,0,1):0,camDt=Math.min(.05,(now-(view.camT||now))/1000);view.camT=now;
         CAM=CAM==null||LOCK||matchMedia('(prefers-reduced-motion: reduce)').matches?target:Painted.dmp(CAM,target,7,camDt);   // the view glides after the page a little, as one piece
         var ease=1-Math.pow(1-CAM,2);ZM=LOCK?1:1+.09*(1-ease);   // a touch closer in at the top; it eases back as you scroll, so each screen shows more of the landscape
