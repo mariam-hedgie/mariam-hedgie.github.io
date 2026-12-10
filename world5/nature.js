@@ -11,8 +11,8 @@
   /* ---------- painted pieces ---------- */
   // band: 0 = mountains, .35 = forest. fx/fy = ground point as a fraction of the band; w = width as a fraction of the (unscaled) band width
   var SPOT={
-    'rover-mini':{band:0,fx:[-.06,1.1],fy:.65,w:.032,speed:.0032,ridge:'front',wrap:1},   // drives the whole crest (the line the snow leopards walk), one way like them: out at one edge, back in at the other
-    droid:{band:.35,fx:[-.06,.15],fy:.86,w:.026,speed:.0034},            // rolls through the clearing
+    'rover-mini':{band:0,fx:[-.06,1.1],fy:.65,w:.056,speed:.0032,ridge:'front',wrap:1},   // drives the whole crest (the line the snow leopards walk), one way like them: out at one edge, back in at the other
+    droid:{band:.35,fx:[-.06,.15],fy:.86,w:.04,speed:.0034},            // rolls through the clearing
     'signal-flower':{band:.35,fx:.955,fy:.9,w:.026,sway:1},              // grows at the edge of the flower bed
     balloons:{band:.35,fx:.885,fy:.47,w:.034,bob:1}                       // tied to a branch on the right-hand tree
   };
