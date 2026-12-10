@@ -168,7 +168,7 @@ home = f'''<section class="view" id="v-home">
 PJ = C.PROJECTS
 feat = [p for n in C.FEATURED for p in PJ if p['n'] == n]
 def pgroup(a):
-    ps = [(i, p) for i, p in enumerate(PJ) if p['a'] == a and p['n'] not in C.FEATURED]
+    ps = [(i, p) for i, p in enumerate(PJ) if p['a'] == a and p['n'] not in C.FEATURED and not (a == 'neuro' and p['n'] == 'NeuroStream')]   # NeuroStream stays out of the Neuroengineering list
     ps = [x for x in ps if not x[1].get('wip')] + [x for x in ps if x[1].get('wip')]
     return f'<section class="pj-group"><h3>{esc(C.AREA_NAME[a])}</h3><ul class="tiles">{"".join(row(i, p) for i, p in ps)}</ul></section>' if ps else ''
 def drawer_html():
