@@ -19,6 +19,7 @@
     'signal-flower':{band:.72,fx:.19,fy:.565,w:.042,sway:1},           // grows in the meadow under the robot arm's watering can (it was hidden behind the front bushes)
     balloons:{band:.35,fx:.885,fy:.47,w:.034,bob:1}                       // tied to a branch on the right-hand tree
   };
+  if(innerWidth<innerHeight*.9){SPOT['robot-arm'].fx=.4;SPOT['robot-arm'].fy=.82;SPOT['signal-flower'].fx=.448;SPOT['signal-flower'].fy=.825;SPOT.droid.fx=[.3,.62];}   // portrait screens show only the middle third of the painting: bring these pieces into it
   var css=document.createElement('style');css.textContent=
     '#ambient{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}';
   document.head.appendChild(css);
