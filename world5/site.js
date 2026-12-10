@@ -3,7 +3,7 @@
   var A=window.__worldAssets=%%WORLD_ASSETS%%,root=document.documentElement,cv=document.getElementById('gl'),world=new Painted.World(cv),imgs={},paused=false,night=0,nightT=0;
   function load(k){return new Promise(function(resolve,reject){var image=new Image();image.decoding='async';
     image.onload=function(){imgs[k]=image;resolve();};image.onerror=function(){reject(new Error('Could not load world asset '+k));};image.src=A[k];});}
-  var BH=941/1672,TW=0,TL=0,WY=0,W=0,H=0,bands,ZM=1,CAM=null;
+  var LOCK=true,BH=941/1672,TW=0,TL=0,WY=0,W=0,H=0,bands,ZM=1,CAM=null;
   var TXT=[],panels=[],reading=[], range=document.createRange(),measureDirty=true;
   function scan(){
     measureDirty=true;
@@ -75,8 +75,8 @@
         var sy=scrollY,previousWY=WY;
         var scrollRange=document.documentElement.scrollHeight-H;
         var target=scrollRange>10?Painted.clamp(sy/scrollRange,0,1):0,camDt=Math.min(.05,(now-(view.camT||now))/1000);view.camT=now;
-        CAM=CAM==null||matchMedia('(prefers-reduced-motion: reduce)').matches?target:Painted.dmp(CAM,target,7,camDt);   // the view glides after the page a little, as one piece
-        var ease=1-Math.pow(1-CAM,2);ZM=1+.09*(1-ease);   // a touch closer in at the top; it eases back as you scroll, so each screen shows more of the landscape
+        CAM=CAM==null||LOCK||matchMedia('(prefers-reduced-motion: reduce)').matches?target:Painted.dmp(CAM,target,7,camDt);   // the view glides after the page a little, as one piece
+        var ease=1-Math.pow(1-CAM,2);ZM=LOCK?1:1+.09*(1-ease);   // a touch closer in at the top; it eases back as you scroll, so each screen shows more of the landscape
         WY=-CAM*((bands.meadow.y+BH)*TW*ZM-H);
         if(measureDirty||sy!==view.lastScroll||document.querySelector("#book .leaf.next,#book .leaf.prev"))measurePage();
         var rel=dt>0?((-(sy-(view.lastScroll==null?sy:view.lastScroll)))-(WY-previousWY))/dt:0;
