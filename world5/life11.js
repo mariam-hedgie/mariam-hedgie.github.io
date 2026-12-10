@@ -254,7 +254,7 @@
     trot:{off:{legFN:0,legBF:0,legFF:.5,legBN:.5},stance:.55},shuffle:{off:{legB:0,legF:.5},stance:.6}};   // ground covered per step cycle, in body lengths: feet never slide
   Life.prototype.doSitter=function(a,dt,view,live){var P=this.P,T=this.T,B=a.band,r=view.rect(B),Wp=r[2],body=a.body;a.t+=dt;
     if(a.hop==null){a.hop=-1;a.next=Pt.rnd(6,14);}
-    var gx=r[0]+a.u*Wp,gy=r[1]+a.v*r[3];if(gy<-200||gy>view.H+250)return;var w=Wp*a.S.size,hb=w*body.ar,dx=P.x-gx,dy=P.y-(gy-hb*.6),d=Math.hypot(dx,dy);
+    var gx=r[0]+a.u*Wp,gy=r[1]+a.v*r[3];if(gy<-200||gy>view.H+250)return;var w=Wp/(r[4]||1)*a.S.size,hb=w*body.ar,dx=P.x-gx,dy=P.y-(gy-hb*.6),d=Math.hypot(dx,dy);
     var o={x:gx,y:gy,w:w,face:a.dir,lift:0,sy:1+.014*S(T*1.9+a.nzo[0]*5),sx:1,pitch:0};
     if(a.sp==='snowhare'||a.sp==='bunny2'){a.next-=dt;if(a.hop<0&&a.next<0){a.hop=0;a.hu0=a.u;a.hu1=clamp(a.u+a.dir*Pt.rnd(.015,.03),a.lim[0],a.lim[1]);if(a.hu1===a.u)a.dir=-a.dir;}
       if(a.hop>=0){a.hop+=dt/.5;var k=a.hop;a.u=mx(a.hu0,a.hu1,sstep(.15,.85,k));if(a.slope)a.v=a.slope(a.u);o.lift=hb*.18*S(Math.PI*clamp((k-.15)/.6,0,1));o.sx=1+.12*S(Math.PI*clamp((k-.15)/.6,0,1));o.sy=1-.08*S(Math.PI*clamp(k/.2,0,1))-.06*S(Math.PI*clamp((k-.75)/.25,0,1));
@@ -362,7 +362,7 @@
     if(a.st==='away'){if(!this.frozen&&a.t>a.wait){a.st='go';a.t=0;a.dir=a.oneWay||(Math.random()<.5?1:-1);a.vel=0;a.sp_={};a.hopping=false;a.vis=1;a.cool=0;a.visit=null;a.mayLeave=null;a.bout=Pt.rnd(3,7);
       if(!this.drop(a,view,false)){a.vis=0;a.u=a.dir>0?ar[0]-.06:ar[1]+.06;a.v=a.tv=a.slope?a.slope(a.u):Pt.rnd(ar[2],ar[3]);}}else return;}
     var v=a.v,u=a.u;if(a.slope)v=a.slope(u);a.mist=a.slope?sstep(.67,.76,v):0;
-    var gx=r[0]+u*Wp,gy=r[1]+v*r[3];var dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1),w=Wp*a.S.size*mx(.75,1.12,dz),body=a.body,hb=w*body.ar;
+    var gx=r[0]+u*Wp,gy=r[1]+v*r[3];var dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1),w=Wp/(r[4]||1)*a.S.size*mx(.75,1.12,dz),body=a.body,hb=w*body.ar;
     var hx=gx+a.dir*w*.35,hy=gy-hb*.6,dx=P.x-hx,dy=P.y-hy,d=Math.hypot(dx,dy),ahead=dx*a.dir>0,near=w*.8+120,far=Math.max(420,view.W*.38),onscreen=gy>-200&&gy<view.H+250;
     // ---- decide, gently
     if(!this.frozen&&(a.st==='go'||a.st==='rest'||a.st==='look')){
@@ -419,7 +419,7 @@
     if(dt&&a.st==='turn'){a.u=dmp(a.u,a.turnAt!=null?a.turnAt:endU,2,dt);a.turnK=Math.min(1,a.t/1.3);if(a.turnK>=1){a.turnDone=a.shownTurn||a.turnDone;a.contacts=null;a.dir=-a.dir;a.mayLeave=null;a.st='rest';a.t=0;a.wait=Pt.rnd(1,3);a.turnK=0;a.skipPoi=false;a.turnAt=null;}}
     if(dt&&((a.dir>0&&a.u>ar[1]+.07)||(a.dir<0&&a.u<ar[0]-.07))){if(a.visit){a.visit.point.taken=null;a.visit=null;}a.contacts=null;a.st='away';a.t=0;a.wait=Pt.rnd(1,4);return;}
     u=a.u;v=a.slope?a.slope(u):a.v;gx=r[0]+u*Wp;gy=r[1]+v*r[3];
-    dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1);w=Wp*a.S.size*mx(.75,1.12,dz);hb=w*body.ar;
+    dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1);w=Wp/(r[4]||1)*a.S.size*mx(.75,1.12,dz);hb=w*body.ar;
     if(gy<-200||gy>view.H+250)return;
     var TB=view.text||[],hit=function(bx){for(var i=0;i<TB.length;i++){var q=TB[i];if(bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1])return true;}return false;};
     var hw=a.crouch?.7:.55,box=[gx-w*hw,gy-hb*1.1-(a.crouch?hb*.12:0),gx+w*hw,gy+4],ahead_=[Math.min(box[0],box[0]+a.dir*w*.9),box[1]-30,Math.max(box[2],box[2]+a.dir*w*.9),box[3]+30];
@@ -513,8 +513,8 @@
     var tr=a.trip,k=a.t/tr.T,uu=tr.dir>0?mx(-.08,1.08,k):mx(1.08,-.08,k),vv=mx(tr.v0,tr.v1,sstep(0,1,k))+S(k*TAU*tr.wob)*.025;
     var x=r[0]+uu*Wp,y=r[1]+vv*r[3];if(y<-200||y>view.H+200)return;
     var beat=(a.t%5)<1.6;a.bw=dmp(a.bw||0,beat?1:0,6,dt);var flap=mx(-.25+S(a.t*1.1)*.08,S(a.t*TAU*1.7),a.bw),fw=a.body;fw.pose={wingN:{rot:-18*flap},wingF:{rot:-14*flap},head:{rot:S(a.t*.9)*3},tail:{rot:3*flap}};
-    var TBf=view.text||[],ov=false,bw=Wp*o.size;for(var ti=0;ti<TBf.length;ti++){var zf=TBf[ti];if(x+bw*.5>zf[0]&&x-bw*.5<zf[2]&&y+bw*.3>zf[1]&&y-bw*.45<zf[3]){ov=true;break;}}a.vis=dmp(a.vis==null?1:a.vis,ov?.4:1,3,dt);
-    fw.draw({alpha:a.vis,x:x,y:y,w:Wp*o.size,face:tr.dir,pitch:-flap*2+C(k*TAU*tr.wob)*5,bg:a.band,rect:r,feet:1,nzo:a.nzo,haze:.1,jig:[0,0]});};
+    var TBf=view.text||[],ov=false,bw=Wp/(r[4]||1)*o.size;for(var ti=0;ti<TBf.length;ti++){var zf=TBf[ti];if(x+bw*.5>zf[0]&&x-bw*.5<zf[2]&&y+bw*.3>zf[1]&&y-bw*.45<zf[3]){ov=true;break;}}a.vis=dmp(a.vis==null?1:a.vis,ov?.4:1,3,dt);
+    fw.draw({alpha:a.vis,x:x,y:y,w:Wp/(r[4]||1)*o.size,face:tr.dir,pitch:-flap*2+C(k*TAU*tr.wob)*5,bg:a.band,rect:r,feet:1,nzo:a.nzo,haze:.1,jig:[0,0]});};
 
   // the owl. One continuous path per flight: a cubic curve from chest to chest, starting along a take-off tangent and arriving slowly
   // along a landing tangent. Lean and crouch with talons on the branch, release on a downstroke and blend into the flying painting

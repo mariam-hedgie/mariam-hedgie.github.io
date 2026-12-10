@@ -14,7 +14,7 @@
     if(active)TXT.push(...active.querySelectorAll('h1,h2,h3,h4,p,li,dt,dd,label,a,button,input,textarea,select,.pgn'));
   }
   var view=window.__view={world:world,W:0,H:0,text:[],ledges:[],boxes:[],reading:[],mountain:null,
-    rect:function(b){return [TL,WY+b.y*TW,TW,BH*TW];},
+    rect:function(b){var k=(b.k&&W>=900&&W>=H*1.2)?b.k:1;return [TL,WY+b.y*TW,TW*k,BH*TW*k,k];},   // b.k scales a band from its top-left corner (mountains only, on wide screens) so the peak sits further right and leaves open sky for the hero text; the 5th value lets animals keep their usual size
     clear:function(x0,y0,x1,y1){return !this.text.some(function(q){return x0<q[2]&&x1>q[0]&&y0<q[3]&&y1>q[1];});},
     ambientClear:function(x0,y0,x1,y1){
       return this.clear(x0,y0,x1,y1)&&!this.reading.some(q=>x0<q.right&&x1>q.left&&y0<q.bottom&&y1>q.top);
@@ -48,7 +48,7 @@
   var P1=['mountains','mountains-n','forest','forest-n','meadow','meadow-n','snowleopard','polarbear-walk','polarbear','penguin','owl-flying','owl-downstroke','owl-level','owl-flare','enaga-up','enaga-down','enaga-folded'];
   var P2=Object.keys(A).filter(function(k){return P1.indexOf(k)<0;});
   Promise.all(P1.map(load)).then(function(){
-    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,fade:[-2,-1],haze:.12},
+    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,k:1.26,fade:[-2,-1],haze:.12},
       forest:{day:world.tex(imgs.forest),night:world.tex(imgs['forest-n']),y:.35,fade:[0,.3],haze:.04},
       meadow:{day:world.tex(imgs.meadow),night:world.tex(imgs['meadow-n']),y:.72,fade:[0,.3],haze:0,lift:[.47,.62]}};
     world._imgs=imgs;var life=new Life(world,imgs);window.__life=life;var M=bands.mountains,F=bands.forest,D=bands.meadow;
@@ -65,7 +65,7 @@
     function onRidge3(u){for(var i=1;i<ridge3.length;i++){if(u<=ridge3[i][0]){var a=ridge3[i-1],b=ridge3[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge3[ridge3.length-1][1];}
     life.add('polarbear-walk',M,[.6,1.08,.5,.5],{slope:onRidge3,depth:[.45,.6],u:.76,pois:[{u:.72,v:.505,act:'rest'},{u:.84,v:.49,act:'rest'},{u:.94,v:.54}]});
     life.add('penguin',M,[-.04,.53,.6,.6],{slope:onRidge,depth:[.5,.6],u:.4,pois:[{u:.4,v:.585},{u:.46,v:.62,act:'rest'}]});life.add('penguin',M,[-.04,.53,.6,.6],{slope:onRidge,depth:[.5,.6],u:.05,pois:[{u:.1,v:.565,act:'rest'},{u:.3,v:.55}]});
-    life.sitter('polarbear',M,.95,.645,{dir:-1});   // a second polar bear cub, sitting at the far end of the arctic fox's ridge
+    life.sitter('polarbear',M,.715,.6,{dir:-1});   // a polar bear cub sitting on the ridge right of the peak (still in view now the mountains sit further right)
     life.flock(M,5);
     life.flyer(M,{size:.03});
     var glow=new Glow(document.getElementById('glow'));
