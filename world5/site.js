@@ -48,7 +48,7 @@
   var P1=['mountains','mountains-n','forest','forest-n','meadow','meadow-n','snowleopard','polarbear-walk','polarbear','penguin','owl-flying','owl-downstroke','owl-level','owl-flare','enaga-up','enaga-down','enaga-folded'];
   var P2=Object.keys(A).filter(function(k){return P1.indexOf(k)<0;});
   Promise.all(P1.map(load)).then(function(){
-    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,k:1.6,fade:[-2,-1],haze:.12},
+    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,k:1.26,fade:[-2,-1],haze:.12},
       forest:{day:world.tex(imgs.forest),night:world.tex(imgs['forest-n']),y:.35,fade:[0,.3],haze:.04},
       meadow:{day:world.tex(imgs.meadow),night:world.tex(imgs['meadow-n']),y:.72,fade:[0,.3],haze:0,lift:[.47,.62]}};
     world._imgs=imgs;var life=new Life(world,imgs);window.__life=life;var M=bands.mountains,F=bands.forest,D=bands.meadow;
