@@ -199,6 +199,13 @@ var N=this.N,M=this.M,P=this.pose,ar=this.ar,names=this.names,rig=this.rig,self=
     gl.uniform1f(U.grass,o.grass==null?1:o.grass);gl.uniform1f(U.gnd,o.y);gl.uniform1f(U.feet,o.feet);gl.uniform2f(U.nzo,o.nzo[0],o.nzo[1]);
     wd.useLights();
     wd.mesh(this.pos,this.uv,this.idx,this.st);
+    // things it wears (a hat, glasses, a balloon on a string) are painted with it, pinned to a point of its painting:
+    // they follow that region's bend, the body's pitch, squash, lift and turn, and share its light, haze, fade and depth
+    if(this.wear)for(var wi=0;wi<this.wear.length;wi++){var q=this.wear[wi],A=q.region&&T[q.region],ax=q.at[0],ay=q.at[1]*ar;
+      if(A){var ax2=A[0]*ax+A[1]*ay+A[2];ay=A[3]*ax+A[4]*ay+A[5];ax=ax2;}
+      var pv=o.anchorPitch?0:ar*.4,qx=(ax-gu)*sx,qy=(ay-gv)*sy+pv,QX=qx*cp-qy*sp,QY=qx*sp+qy*cp-pv,rot=A?Math.atan2(A[3],A[0])*57.3:0;
+      q.body.draw({x:o.x+fl*QX*o.w,y:o.y+QY*o.w-(o.lift||0),w:o.w*q.w*sx,face:o.face!=null?o.face:(o.flip?-1:1),pitch:q.upright?0:(o.pitch||0)+rot,anchorPitch:true,
+        alpha:o.alpha,haze:o.haze,rect:o.rect,bg:o.bg,feet:1,grass:0,nzo:o.nzo,jig:[0,0]});}
   };
   Body.prototype.bounds=function(o){var g=this.rig.ground,w=o.w*(o.sx||1),h=w*this.ar*(o.sy||1);
     var d=o.face<0||o.flip?1-g[0]:g[0],y=o.y-(o.lift||0),pad=3+Math.abs(o.pitch||0)*o.w*.012;

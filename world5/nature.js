@@ -1,7 +1,7 @@
 /* Small painted pieces that live in the landscape beside the animals (a droid, a rover, a signal flower, balloons),
    plus the weather: falling leaves by day, fireflies and the odd shooting star at night.
-   Each piece is pinned to a spot in a painted band (fractions of that band's on-screen rect), so it scrolls, scales and
-   drifts in parallax with the painting. Only pieces whose art exists are listed in window.__NATURE by the build. */
+   Each piece is pinned to a spot in a painted band (fractions of that band's on-screen rect) and painted by the animal engine,
+   so it scrolls, scales, shades and sorts in depth exactly like the painting around it. Only pieces whose art exists are listed in window.__NATURE by the build. */
 (function(){
   var N=window.__NATURE||{},root=document.documentElement;
   var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,37 +11,49 @@
   /* ---------- painted pieces ---------- */
   // band: 0 = mountains, .35 = forest. fx/fy = ground point as a fraction of the band; w = width as a fraction of the (unscaled) band width
   var SPOT={
-    'rover-mini':{band:0,fx:[.5,.64],fy:.605,w:.032,speed:.0022},        // drives slowly along the ridge, out and back
+    'rover-mini':{band:0,fx:[.575,.675],fy:.65,w:.032,speed:.0022,ridge:'front'},   // drives slowly out and back along the crest of the front ridge (the same traced line the snow leopard walks), tilting with it
     droid:{band:.35,fx:[.035,.15],fy:.86,w:.026,speed:.0034},            // rolls through the clearing
     'signal-flower':{band:.35,fx:.955,fy:.9,w:.026,sway:1},              // grows at the edge of the flower bed
     balloons:{band:.35,fx:.885,fy:.47,w:.034,bob:1}                       // tied to a branch on the right-hand tree
   };
   var css=document.createElement('style');css.textContent=
-    '#nature-layer{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}'+
-    '#nature-layer img{position:absolute;height:auto;transform-origin:50% 100%;opacity:0;transition:opacity .6s}'+
-    '#ambient{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}'+
-    '[data-mode="dark"] #nature-layer img{filter:brightness(.72) saturate(.85) hue-rotate(-8deg)}'+
-    '@keyframes nt-sway{0%,100%{rotate:-4deg}50%{rotate:4deg}}@keyframes nt-bob{0%,100%{translate:0 0}50%{translate:0 -5px}}'+
-    '#nature-layer .sway{animation:nt-sway 4.5s ease-in-out infinite}#nature-layer .bob{animation:nt-bob 3.6s ease-in-out infinite}'+
-    'html.paused #nature-layer img{animation-play-state:paused}';
+    '#ambient{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}';
   document.head.appendChild(css);
-  var layer=document.createElement('div');layer.id='nature-layer';document.body.appendChild(layer);
-  var els={},mv={};
-  Object.keys(N).forEach(function(k){var s=SPOT[k];if(!s)return;var i=document.createElement('img');i.src=N[k];i.alt='';if(s.sway)i.className='sway';if(s.bob)i.className='bob';layer.appendChild(i);els[k]=i;
-    if(Array.isArray(s.fx))mv[k]={u:s.fx[0]+(s.fx[1]-s.fx[0])*Math.random(),dir:Math.random()<.5?-1:1,wait:0};});
 
-  // Movers keep a little personal space: before a step would bring them into an animal (or another piece),
-  // they stop, wait a moment and head back the other way, as a shy small thing would.
-  function boxesNear(self){
-    var out=[],L=window.__life;
-    if(L&&L.cast)L.cast.forEach(function(a){var b=a.body&&a.body.bbox;if(b&&a.vis!==0&&b[2]>b[0])out.push(b);});
-    Object.keys(els).forEach(function(k){if(k===self)return;var e=els[k];if(e.style.opacity!=='1')return;var r=e.getBoundingClientRect();out.push([r.left,r.top,r.right,r.bottom]);});
-    return out;
-  }
+  // Each piece is painted by the same engine as the animals (window.__life): same light, haze, night colour, fade behind text,
+  // depth order and masks. It joins the cast as kind 'thing', so animals treat it as solid and give way to it.
+  function groundAt(s,u){var g=s.ground||(s.ridge&&window.__ridges&&__ridges[s.ridge]);if(!g)return s.fy;if(u<=g[0][0])return g[0][1];for(var i=1;i<g.length;i++)if(u<=g[i][0]){var a=g[i-1],b=g[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}return g[g.length-1][1];}
   function hits(box,list,pad){for(var i=0;i<list.length;i++){var b=list[i];if(box[0]-pad<b[2]&&box[2]+pad>b[0]&&box[1]-pad<b[3]&&box[3]+pad>b[1])return b;}return null;}
+  function others(L,self){var out=[];L.cast.forEach(function(c){if(c===self||!c.body||!c.body.bbox||c.st==='away'||c.aloft||c.branch)return;if(!(c.area||c.kind==='sitter'||c.kind==='thing'))return;if(c.band!==self.band)return;out.push(c.body.bbox);});return out;}
+  function step(a,dt,view){var s=a.s,r=view.rect(a.band),kk=r[4]||1,w=r[2]/kk*s.w,T=performance.now()/1000;
+    if(a.mv&&dt>0&&!window.__life.frozen){var m=a.mv;
+      if(m.wait>0)m.wait-=dt;
+      else{var nu=a.u+m.dir*s.speed*dt*(1+.6*Math.sin(T/2.3));                  // a gentle, uneven pace
+        if(nu<s.fx[0]||nu>s.fx[1]){m.dir=-m.dir;m.wait=1.2+Math.random()*1.5;}  // the end of its track: rest, then turn
+        else{var nx=r[0]+r[2]*nu,ny=r[1]+r[3]*groundAt(s,nu),h=w*a.body.ar,box=[nx-w*.5,ny-h,nx+w*.5,ny],b=hits(box,others(window.__life,a),6);
+          if(b&&((b[0]+b[2])/2-nx)*m.dir>0){m.dir=-m.dir;m.wait=.8+Math.random()*1.4;}   // someone ahead: stop and go back
+          else a.u=nu;}}}
+    a.v=groundAt(s,a.u);var x=r[0]+r[2]*a.u,y=r[1]+r[3]*a.v,face=a.mv?a.mv.dir:(s.face||1),pitch=0;
+    if(s.ground||s.ridge){var d=.01,sl=(groundAt(s,a.u+d)-groundAt(s,a.u-d))*r[3]/(2*d*r[2]);pitch=Math.atan(sl)*57.3*face;}   // wheels follow the surface
+    if(s.sway)pitch+=Math.sin(T*1.4)*4;
+    if(s.bob)y-=w*.06*(1+Math.sin(T*1.75));
+    if(y<-w*3||y>view.H+w*2)return;
+    if(!a.aloft)view.world.shadow(x,y,w*.8,w*.12,.24);
+    a.body.draw({x:x,y:y,w:w,face:face,pitch:pitch,anchorPitch:!!s.sway||!!a.aloft,bg:a.band,rect:r,feet:a.aloft?1:w*a.body.ar*.08,grass:s.grass||0,haze:a.band.haze||0,alpha:1,nzo:a.nzo,jig:[0,0]});}
+
+  var joined={};
+  (function join(){var L=window.__life;
+    if(L&&L.cast&&window.Painted)Object.keys(N).forEach(function(k){var s=SPOT[k];if(!s||joined[k])return;
+      var hasBand=L.cast.find(function(c){return c.band&&Math.abs((c.band.y||0)-s.band)<.01;});if(!hasBand)return;   // its band's animals have arrived
+      joined[k]=1;var img=new Image();img.onload=function(){
+        var a={kind:'thing',sp:k,s:s,band:hasBand.band,u:Array.isArray(s.fx)?s.fx[0]+(s.fx[1]-s.fx[0])*Math.random():s.fx,v:s.fy,aloft:!!s.bob,
+          nzo:[Math.random(),Math.random()],sp_:{},body:new Painted.Body(L.w,img,{ground:[.5,s.base||.97],grid:10,regions:{}})};
+        if(Array.isArray(s.fx))a.mv={dir:Math.random()<.5?-1:1,wait:0};
+        a.step=step;L.cast.push(a);};img.src=N[k];});
+    if(Object.keys(joined).length<Object.keys(N).filter(function(k){return SPOT[k];}).length)setTimeout(join,400);})();
 
   /* ---------- weather: leaves by day, fireflies and shooting stars by night ---------- */
-  var cv=document.createElement('canvas');cv.id='ambient';document.body.insertBefore(cv,layer);
+  var cv=document.createElement('canvas');cv.id='ambient';document.body.appendChild(cv);
   var g=cv.getContext('2d'),DPR=1,VW=0,VH=0;
   function fit(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;}
   fit();addEventListener('resize',fit);
@@ -86,39 +98,10 @@
     }
   }
 
-  /* ---------- one loop for both ---------- */
-  var rects={},hooked=false;
-  function hook(){var L=window.__life;if(hooked||!L||!L.cast||!L.cast.length)return;hooked=true;
-    var B=L.cast.find(function(c){return c.body;}).body,proto=Object.getPrototypeOf(B),od=proto.draw;
-    proto.draw=function(o){if(o&&o.rect&&o.bg&&o.bg.y!=null)rects[o.bg.y]={r:o.rect,t:performance.now()};return od.call(this,o);};}
+  /* ---------- weather loop ---------- */
   var last=performance.now();
   (function tick(now){
     var dt=Math.min(.05,(now-last)/1000);last=now;if(paused())dt=0;
-    hook();
-    var others=null;
-    Object.keys(els).forEach(function(k){
-      var s=SPOT[k],rr=rects[s.band],el=els[k];
-      if(!rr||now-rr.t>400){el.style.opacity=0;return;}var r=rr.r,kk=r[4]||1;
-      var w=r[2]/kk*s.w,h=el.offsetHeight||w,fx=s.fx,face=1,m=mv[k];
-      if(m){
-        if(m.wait>0)m.wait-=dt;
-        else if(dt>0){
-          var nu=m.u+m.dir*s.speed*dt*(1+.6*Math.sin(now/2300));                 // a gentle, uneven pace
-          if(nu<s.fx[0]||nu>s.fx[1]){m.dir=-m.dir;m.wait=1.2+Math.random()*1.5;} // the end of its path: rest, then turn
-          else{
-            var nx=r[0]+r[2]*nu,ny=r[1]+r[3]*s.fy,box=[nx-w/2,ny-h,nx+w/2,ny];
-            others=others||boxesNear(k);var b=hits(box,others,8);
-            if(b&&((b[0]+b[2])/2-nx)*m.dir>0){m.dir=-m.dir;m.wait=.8+Math.random()*1.4;}   // someone ahead: stop and go back
-            else m.u=nu;
-          }
-        }
-        fx=m.u;face=m.dir;
-      }
-      var x=r[0]+r[2]*fx,y=r[1]+r[3]*s.fy;
-      el.style.width=w+'px';el.style.left=(x-w/2)+'px';el.style.top=(y-h)+'px';
-      el.style.transform=face<0?'scaleX(-1)':'';
-      el.style.opacity=(y>-40&&y<innerHeight+200)?1:0;
-    });
     if(!still)weather(dt,now/1000);
     requestAnimationFrame(tick);
   })(last);

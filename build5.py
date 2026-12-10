@@ -160,7 +160,7 @@ edu = (f'<div class="edu"><div class="edu-top"><h3>Johns Hopkins University</h3>
        f'<p class="deg">{esc(C.EDU_DEGREE)} · {esc(C.EDU_DOUBLE)}</p><p class="more2">{esc(C.EDU_MORE)}</p></div>')
 home = f'''<section class="view" id="v-home">
 <header class="hero"><div class="page"><div class="inner"><h1>{esc(C.HELLO)} Mariam.</h1>
-<div class="hside"><p class="lede">{esc(C.LEDE_MAIN)}</p><p class="lede2">{esc(C.LEDE_ONE)}</p><p class="proof"><a href="https://arxiv.org/abs/2601.15891" target="_blank" rel="noopener"><span>Second author</span> RadJEPA, <b class="acc">accepted at </b>EMNLP 2026 <i aria-hidden="true">&#8599;</i></a></p><p class="go"><a class="btn hb" href="#work">See my research</a><a class="btn hb ghost" href="#cv">CV</a></p></div></div>
+<div class="hside"><p class="lede">{esc(C.LEDE_MAIN)}</p><p class="lede2">{esc(C.LEDE_ONE)}</p><p class="go"><a class="btn hb" href="#work">Experience</a><a class="btn hb ghost" href="#cv">CV</a></p></div></div>
 <a class="down" href="#home-edu"><span>Education, roles and skills</span><i aria-hidden="true"></i></a></div></header>
 {sheet(f'<section class="block now" id="home-edu">{pm("hedgehog-cap", "m-hedge")}<h2>Education</h2>{edu}<h2 class="h-roles" id="home-now">Current roles</h2><ul class="roles">{roles}</ul></section>{learning}')}
 </section>'''

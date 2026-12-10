@@ -1,7 +1,7 @@
 /* Demo only: shows two ways to hint at CS, neuro and robotics in the painted world.
    Off unless the address has ?demo=a (props on the animals) or ?demo=b (small objects in the world). */
 (function(){
-  var PAINT=window.__PROPS||{},live=['helmet','glasses','laptop','hardhat','neuron','coffee'].every(function(k){return PAINT[k];});
+  var PAINT=window.__PROPS||{},live=['helmet','glasses','hardhat','neuron'].every(function(k){return PAINT[k];});
   var m=(location.search.match(/demo=([ab])/)||[])[1];if(!m&&live)m='a';if(!m)return;   // props go live for everyone once all five painted pieces exist
   var NS='http://www.w3.org/2000/svg';
   var css=document.createElement('style');css.textContent=`
@@ -55,34 +55,24 @@
   };
 
   if(m==='a'){
-    // which animal wears what; dx/dy are fractions of the animal's drawn width, measured from its feet
-    // which animal wears what, placed against the animal's drawn outline (bbox): hx = how far toward its face, top = offset in heights, w = width in body widths
+    // Each prop is painted as part of its animal: pinned to a point of the animal's own painting (at, as fractions of its image),
+    // in the region that carries it (the head), sized as a share of the animal's width, and anchored by its own point (grip).
+    // So it bends with the head, tilts with the slope, turns with the animal, and takes the same light, haze and night colour.
     var WEAR={
-      penguin:[{p:'helmet',vb:[52,46],w:.66,hx:.56,top:-.04,min:22}],
-      fox:[{p:'glasses',vb:[38,20],w:.32,hx:.86,top:.14,min:18},{p:'laptop',vb:[48,32],w:.3,hx:1.1,top:.8,min:18}],
-      'polarbear-walk':[{p:'hardhat',vb:[48,32],w:.36,hx:.82,top:-.2,min:24}],
-      redpanda:[{p:'coffee',vb:[40,46],w:.25,hx:.95,top:.4,min:14}],
-      hedgehog:[{p:'neuron',vb:[42,62],w:.42,hx:.2,top:-.95,min:22}]
+      penguin:[{p:'helmet',at:[.6,.25],region:'head',w:.92,grip:[.5,.55]}],                    // the round space helmet goes over its head, face in the window
+      fox:[{p:'glasses',at:[.875,.33],region:'head',w:.24,grip:[.5,.42]}],                       // little round glasses on the eye
+      'polarbear-walk':[{p:'hardhat',at:[.84,.14],region:'head',w:.36,grip:[.5,.86]}],         // a hard hat on the crown, between the ears
+      hedgehog:[{p:'neuron',at:[.42,.16],region:null,w:.42,grip:[.5,.97],upright:true}]           // a neuron balloon tied to its back, floating upright
     };
-    var made=new Map(),seen=new Map();
+    var cache={},tries=0;
     var tryHook=setInterval(function(){
-      var L=window.__life;if(!L||!L.cast||!L.cast.length)return;clearInterval(tryHook);
-      var B=L.cast.find(function(c){return c.body;}).body,proto=Object.getPrototypeOf(B),od=proto.draw;
-      proto.draw=function(o){seen.set(this,o);return od.call(this,o);};
-      (function tick(){
-        L.cast.forEach(function(a){
-          var list=WEAR[a.sp];if(!list)return;
-          var o=seen.get(a.body);
-          if(!made.has(a))made.set(a,list.map(function(it){return {it:it,el:PAINT[it.p]?img(PAINT[it.p]):svg(it.vb[0],it.vb[1],P[it.p])};}));
-          made.get(a).forEach(function(r){
-            if(!o||!(o.alpha>.05)){r.el.style.opacity=0;return;}
-            var bb=a.body.bbox;if(!bb)return;var it=r.it,bw=bb[2]-bb[0],bh=bb[3]-bb[1],f=o.face||1,w=Math.max(it.min,bw*it.w);
-            var x=f>0?bb[0]+bw*it.hx:bb[2]-bw*it.hx,y=bb[1]+bh*it.top;
-            place(r.el,x,y,w,f<0&&it.p!=='neuron');r.el.style.opacity=Math.min(1,o.alpha);
-          });
-        });
-        seen.clear();requestAnimationFrame(tick);
-      })();
+      var L=window.__life;if(!L||!L.cast||!L.cast.length||!window.Painted)return;
+      if(++tries>150)clearInterval(tryHook);   // keep looking for half a minute: the forest and meadow animals arrive after the mountains
+      function load(k){return cache[k]||(cache[k]=new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=PAINT[k];}));}
+      L.cast.forEach(function(a){var list=WEAR[a.sp];if(!list||!a.body||a._worn)return;a._worn=1;
+        Promise.all(list.map(function(it){return load(it.p);})).then(function(imgs){
+          a.body.wear=list.map(function(it,i){return {at:it.at,region:it.region,w:it.w,upright:it.upright,body:new Painted.Body(L.w,imgs[i],{ground:it.grip,grid:10,regions:{}})};});
+        }).catch(console.error);});
     },200);
   } else {
     // world objects live in the hero and scroll with it; positions are fractions of the first screen

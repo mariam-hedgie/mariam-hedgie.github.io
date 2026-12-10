@@ -3,7 +3,7 @@
   var A=window.__worldAssets=%%WORLD_ASSETS%%,root=document.documentElement,cv=document.getElementById('gl'),world=new Painted.World(cv),imgs={},paused=false,night=0,nightT=0;
   function load(k){return new Promise(function(resolve,reject){var image=new Image();image.decoding='async';
     image.onload=function(){imgs[k]=image;resolve();};image.onerror=function(){reject(new Error('Could not load world asset '+k));};image.src=A[k];});}
-  var BH=941/1672,TW=0,TL=0,WY=0,W=0,H=0,bands;
+  var BH=941/1672,TW=0,TL=0,WY=0,W=0,H=0,bands,ZM=1,CAM=null;
   var TXT=[],panels=[],reading=[], range=document.createRange(),measureDirty=true;
   function scan(){
     measureDirty=true;
@@ -14,7 +14,7 @@
     if(active)TXT.push(...active.querySelectorAll('h1,h2,h3,h4,p,li,dt,dd,label,a,button,input,textarea,select,.pgn'));
   }
   var view=window.__view={world:world,W:0,H:0,text:[],ledges:[],boxes:[],reading:[],mountain:null,
-    rect:function(b){var k=(b.k&&W>=900&&W>=H*1.2)?b.k:1;return [TL,WY*(b.p||1)+b.y*TW,TW*k,BH*TW*k,k];},   // b.k scales a band from its top-left corner (mountains only, on wide screens) so the peak sits further right and leaves open sky for the hero text; the 5th value lets animals keep their usual size
+    rect:function(b){var k=(b.k&&W>=900&&W>=H*1.2)?b.k:1,z=ZM;return [W/2+(TL-W/2)*z,WY+b.y*TW*z,TW*k*z,BH*TW*k*z,k];},   // b.k scales a band from its top-left corner (mountains only, on wide screens) so the peak sits further right and leaves open sky for the hero text; the 5th value lets animals keep their usual size
     clear:function(x0,y0,x1,y1){return !this.text.some(function(q){return x0<q[2]&&x1>q[0]&&y0<q[3]&&y1>q[1];});},
     ambientClear:function(x0,y0,x1,y1){
       return this.clear(x0,y0,x1,y1)&&!this.reading.some(q=>x0<q.right&&x1>q.left&&y0<q.bottom&&y1>q.top);
@@ -48,24 +48,25 @@
   var P1=['mountains','mountains-n','forest','forest-n','meadow','meadow-n','snowleopard','polarbear-walk','polarbear','penguin','owl-flying','owl-downstroke','owl-level','owl-flare','enaga-up','enaga-down','enaga-folded'];
   var P2=Object.keys(A).filter(function(k){return P1.indexOf(k)<0;});
   Promise.all(P1.map(load)).then(function(){
-    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,k:1.26,p:.55,fade:[-2,-1],haze:.12},
-      forest:{day:world.tex(imgs.forest),night:world.tex(imgs['forest-n']),y:.35,p:.8,fade:[0,.3],haze:.04},
+    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,k:1.26,fade:[-2,-1],haze:.12},
+      forest:{day:world.tex(imgs.forest),night:world.tex(imgs['forest-n']),y:.35,fade:[0,.3],haze:.04},
       meadow:{day:world.tex(imgs.meadow),night:world.tex(imgs['meadow-n']),y:.72,fade:[0,.3],haze:0,lift:[.47,.62]}};
     world._imgs=imgs;var life=new Life(world,imgs);window.__life=life;var M=bands.mountains,F=bands.forest,D=bands.meadow;
     // the ridge line the snow leopard walks along (v as a function of u)
-    var ridge=[[-.1,.62],[-.02,.6],[.06,.585],[.1,.565],[.14,.545],[.18,.527],[.22,.526],[.26,.535],[.3,.55],[.34,.567],[.38,.585],[.44,.63],[.5,.69],[.56,.75]];
+    var ridge=[[-.1,.7],[0,.668],[.023,.654],[.05,.633],[.078,.61],[.11,.582],[.143,.555],[.168,.545],[.191,.545],[.223,.553],[.249,.563],[.27,.581],[.302,.596],[.335,.604],[.374,.628],[.4,.639],[.433,.654],[.465,.668],[.5,.683],[.56,.71]];   // traced on the lit crest of the near hill, so paws stay on the snow line
     function onRidge(u){for(var i=1;i<ridge.length;i++){if(u<=ridge[i][0]){var a=ridge[i-1],b=ridge[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge[ridge.length-1][1];}
     // mountains: only snow animals. Two snow leopards, two penguins, polar bears and birds; every path ends off the edge or in the mist, so no one turns round in view
-    life.add('snowleopard',M,[-.04,.52,.55,.55],{slope:onRidge,depth:[.5,.6],u:.12,pois:[{u:.14,v:.545},{u:.22,v:.526,act:'rest'},{u:.3,v:.55},{u:.36,v:.575,act:'rest'}]});   // both ends of its ridge are hidden (off the edge, and in the mist), so it can come and go either way
-    var ridge2=[[.5,.66],[.56,.625],[.62,.6],[.7,.585],[.78,.6],[.86,.62],[.95,.645],[1.1,.68]];
+    life.add('snowleopard',M,[-.04,.5,.55,.55],{slope:onRidge,depth:[.5,.6],u:.12,pois:[{u:.14,v:.545},{u:.22,v:.526,act:'rest'},{u:.3,v:.55},{u:.36,v:.575,act:'rest'}]});   // both ends of its ridge are hidden (off the edge, and in the mist), so it can come and go either way
+    window.__ridges={};var ridge2=[[.5,.715],[.53,.703],[.55,.692],[.58,.675],[.604,.659],[.63,.64],[.649,.625],[.67,.613],[.694,.603],[.715,.594],[.735,.588],[.76,.588],[.794,.595],[.81,.601],[.86,.617],[.95,.64],[1.1,.68]];   // the crest of the front ridge on the right, traced on the painting
+    __ridges.front=ridge2;
     function onRidge2(u){for(var i=1;i<ridge2.length;i++){if(u<=ridge2[i][0]){var a=ridge2[i-1],b=ridge2[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge2[ridge2.length-1][1];}
     life.add('snowleopard',M,[.5,1.08,.6,.6],{slope:onRidge2,depth:[.5,.6],u:.9,pois:[{u:.62,v:.6},{u:.86,v:.62,act:'rest'}]});
     // the polar bear cub walks the shoulders of the big right peak, heavy and slow; the penguin waddles on the near ridge
     var ridge3=[[.6,.6],[.66,.545],[.72,.505],[.78,.478],[.84,.49],[.9,.52],[.98,.56],[1.1,.6]];
     function onRidge3(u){for(var i=1;i<ridge3.length;i++){if(u<=ridge3[i][0]){var a=ridge3[i-1],b=ridge3[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge3[ridge3.length-1][1];}
     life.add('polarbear-walk',M,[.6,1.08,.5,.5],{slope:onRidge3,depth:[.45,.6],u:.76,pois:[{u:.72,v:.505,act:'rest'},{u:.84,v:.49,act:'rest'},{u:.94,v:.54}]});
-    life.add('penguin',M,[-.04,.53,.6,.6],{slope:onRidge,depth:[.5,.6],u:.4,pois:[{u:.4,v:.585},{u:.46,v:.62,act:'rest'}]});life.add('penguin',M,[-.04,.53,.6,.6],{slope:onRidge,depth:[.5,.6],u:.05,pois:[{u:.1,v:.565,act:'rest'},{u:.3,v:.55}]});
-    life.sitter('polarbear',M,.715,.6,{dir:-1});   // a polar bear cub sitting on the ridge right of the peak (still in view now the mountains sit further right)
+    life.add('penguin',M,[-.04,.48,.6,.6],{slope:onRidge,depth:[.5,.6],u:.4,pois:[{u:.4,v:.585},{u:.45,v:.61,act:'rest'}]});life.add('penguin',M,[-.04,.48,.6,.6],{slope:onRidge,depth:[.5,.6],u:.05,pois:[{u:.1,v:.565,act:'rest'},{u:.3,v:.55}]});
+    life.sitter('polarbear',M,.722,.596,{dir:-1});   // a polar bear cub sitting on the ridge right of the peak (still in view now the mountains sit further right)
     life.flock(M,5);
     life.flyer(M,{size:.03});
     var glow=new Glow(document.getElementById('glow'));
@@ -73,8 +74,10 @@
     function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;paused=root.classList.contains('paused')||root.classList.contains('modal')||document.hidden;life.frozen=paused;if(paused)dt=0;night=root.getAttribute('data-mode')==='dark'?1:0;if(paused)nightT=night;{
         var sy=scrollY,previousWY=WY;
         var scrollRange=document.documentElement.scrollHeight-H;
-        var progress=scrollRange>10?Painted.clamp(sy/scrollRange,0,1):0;
-        WY=-progress*((bands.meadow.y+BH)*TW-H);
+        var target=scrollRange>10?Painted.clamp(sy/scrollRange,0,1):0,camDt=Math.min(.05,(now-(view.camT||now))/1000);view.camT=now;
+        CAM=CAM==null||matchMedia('(prefers-reduced-motion: reduce)').matches?target:Painted.dmp(CAM,target,7,camDt);   // the view glides after the page a little, as one piece
+        var ease=1-Math.pow(1-CAM,2);ZM=1+.09*(1-ease);   // a touch closer in at the top; it eases back as you scroll, so each screen shows more of the landscape
+        WY=-CAM*((bands.meadow.y+BH)*TW*ZM-H);
         if(measureDirty||sy!==view.lastScroll||document.querySelector("#book .leaf.next,#book .leaf.prev"))measurePage();
         var rel=dt>0?((-(sy-(view.lastScroll==null?sy:view.lastScroll)))-(WY-previousWY))/dt:0;
         view.lastScroll=sy;

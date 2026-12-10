@@ -99,9 +99,23 @@
     },null);
   }
   function actorPriority(a){
-    return a.sp==='owl'?0:a.kind==='sitter'?1:a.area?2:a.kind==='flock'?3:a.sp==='flyer'?4:5;
+    return a.sp==='owl'?0:a.kind==='sitter'||a.kind==='thing'?1:a.area?2:a.kind==='flock'?3:a.sp==='flyer'?4:5;
   }
   function shifted(box,x,y){return [box[0]+x,box[1]+y,box[2]+x,box[3]+y];}
+  // the nearest animal standing in its lane just ahead (same band, feet at about the same depth), or null
+  Life.prototype.blockerAhead=function(a){var m=a.screenBox;if(!m)return null;var cx=(m[0]+m[2])/2,w=m[2]-m[0],h=m[3]-m[1],look=a.dir>0?[cx,m[1],m[2]+w*.3,m[3]]:[m[0]-w*.3,m[1],cx,m[3]],best=null,bd=1e9;
+    for(var i=0;i<this.cast.length;i++){var o=this.cast[i],b=o.screenBox;if(o===a||o.band!==a.band||!b||!(o.area&&!o.kind||o.kind==='sitter'||o.kind==='thing'&&!o.aloft)||o.st==='away'||o.branch)continue;
+      var ox=(b[0]+b[2])/2;if((ox-cx)*a.dir<=0)continue;
+      if(Math.abs(b[3]-m[3])>Math.max(h,b[3]-b[1])*.35)continue;   // a different depth: they pass in front or behind
+      if(!intersects(look,b,2))continue;var d=Math.abs(ox-cx);if(d<bd){bd=d;best=o;}}
+    return best;};
+  // after waiting a moment: on open ground it steps to a nearer or farther lane; on a ridge (or facing a sitter) it turns back the way it came
+  Life.prototype.giveWay=function(a,o){a.stuck=0;
+    if(!a.slope&&a.area[3]-a.area[2]>.06){var up=(o.v||0)>=a.v,tv=clamp(a.v+(up?-1:1)*.07,a.area[2],a.area[3]);if(Math.abs(tv-a.v)>.03){a.tv=tv;return;}}
+    var meeting=o.kind==='sitter'||o.kind==='thing'||o.st!=='go'||o.dir===-a.dir;
+    if(!meeting)return;   // just following someone slower: wait behind them
+    if(o.dir===-a.dir&&o.st==='go'&&actorPriority(o)===actorPriority(a)&&this.cast.indexOf(o)<this.cast.indexOf(a)&&o.stuck>0)return;   // two meeting head on: only one of them turns
+    if(a.visit){a.visit.point.taken=null;a.visit=null;}a.st='turn';a.t=0;a.turnK=0;a.turnAt=a.u;};
   Life.prototype.frame=function(dt,view){
     var world=this.w,items=[],self=this,live=!this.frozen&&performance.now()-this.P.t<4000;
     world.textClear=view.clear.bind(view);world.actorAlpha=1;
@@ -121,10 +135,16 @@
         var rect=view.rect(a.band);
         planned=shifted(planned,(a.dir||1)*(a.vel||0)*rect[2]*.65,rect[1]-(a.boxY??rect[1]));
       }
-      var yieldNow=!!(planned&&reservations.some(r=>intersects(planned,r.box,10)));a.yieldT=yieldNow?.8:Math.max(0,(a.yieldT||0)-dt);a.yielding=a.yieldT>0;
+      var yieldNow=!!(planned&&reservations.some(r=>intersects(planned,r.box,10)));
+      var blocker=a.area&&!a.kind&&a.st!=='away'&&a.st!=='turn'?self.blockerAhead(a):null;   // ground animals never walk through each other
+      if(blocker)yieldNow=true;
+      a.yieldT=yieldNow?.8:Math.max(0,(a.yieldT||0)-dt);a.yielding=a.yieldT>0;
+      a.stuck=blocker?(a.stuck||0)+dt:0;
+      if(blocker&&!self.frozen&&a.st==='go'&&a.stuck>1.6)self.giveWay(a,blocker);
       var item={a:a,commands:[],boxes:[],alpha:1};
       world.capture=item;
-      if(a.kind==='sitter')self.doSitter(a,dt,view,live);
+      if(a.kind==='thing')a.step(a,dt,view);   // painted objects (the rover, the droid...) from nature.js
+      else if(a.kind==='sitter')self.doSitter(a,dt,view,live);
       else if(a.kind==='flock')self.doFlock(a,dt,view);
       else if(a.kind==='bfly')self.doBfly(a,dt,view,live);
       else if(a.kind==='petal')self.doPetal(a,dt,view);
@@ -142,8 +162,9 @@
         var sweep=envelope([box,shifted(box,dx,dy)]);
         var blocked=reservations.some(r=>intersects(sweep,r.box,12));
         var overlap=resolved.some(r=>intersects(box,r,5));
-        a.spacingAlpha=dmp(a.spacingAlpha??1,blocked?0:1,4,dt);a.ovA=dmp(a.ovA??1,overlap?0:1,4,dt);
-        item.alpha=a.ovA*a.spacingAlpha;
+        var grounded=a.area||a.kind==='sitter'||a.kind==='thing'||a.sp==='owl'&&a.st==='perch';
+        a.spacingAlpha=dmp(a.spacingAlpha??1,blocked&&!grounded?0:1,4,dt);a.ovA=dmp(a.ovA??1,overlap&&!grounded?0:1,4,dt);
+        item.alpha=a.ovA*a.spacingAlpha;   // ground animals stay solid: they stop and give way instead of fading
         if(!overlap&&item.alpha>.04){reservations.push({box:sweep,body:box,actor:a});resolved.push(box);}
       }
       if(a.sp==='owl'&&a.landing)reservations.push({box:a.landing});
@@ -360,7 +381,7 @@
   Life.prototype.doWalker=function(a,dt,view,live,kick){var P=this.P,T=this.T,B=a.band,r=view.rect(B),Wp=r[2],ar=a.area;a.t+=dt;
     if(a.st==='away'&&!this.frozen&&a.t>a.wait&&this.movers(a)>=2)a.wait=a.t+Pt.rnd(2,5);
     if(a.st==='away'){if(!this.frozen&&a.t>a.wait){a.st='go';a.t=0;a.dir=a.oneWay||(Math.random()<.5?1:-1);a.vel=0;a.sp_={};a.hopping=false;a.vis=1;a.cool=0;a.visit=null;a.mayLeave=null;a.bout=Pt.rnd(3,7);
-      if(!this.drop(a,view,false)){a.vis=0;a.u=a.dir>0?ar[0]-.06:ar[1]+.06;a.v=a.tv=a.slope?a.slope(a.u):Pt.rnd(ar[2],ar[3]);}}else return;}
+      if(!this.drop(a,view,false)){var hidL=ar[0]<=.03,hidR=ar[1]>=.97;if(a.dir>0&&!hidL&&hidR)a.dir=-1;else if(a.dir<0&&!hidR&&hidL)a.dir=1;a.vis=1;a.u=a.dir>0?ar[0]-.06:ar[1]+.06;a.v=a.tv=a.slope?a.slope(a.u):Pt.rnd(ar[2],ar[3]);}}else return;}
     var v=a.v,u=a.u;if(a.slope)v=a.slope(u);a.mist=a.slope?sstep(.67,.76,v):0;
     var gx=r[0]+u*Wp,gy=r[1]+v*r[3];var dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1),w=Wp/(r[4]||1)*a.S.size*mx(.75,1.12,dz),body=a.body,hb=w*body.ar;
     var hx=gx+a.dir*w*.35,hy=gy-hb*.6,dx=P.x-hx,dy=P.y-hy,d=Math.hypot(dx,dy),ahead=dx*a.dir>0,near=w*.8+120,far=Math.max(420,view.W*.38),onscreen=gy>-200&&gy<view.H+250;
@@ -413,8 +434,8 @@
     else{a.ph+=step/(STRIDE[g]*a.S.size*mx(.75,1.12,dz));a.u+=a.dir*step;}
     a.v=dmp(a.v,a.tv,a.hurry<.9?.6:.18,dt);
     if(dt&&a.mayLeave==null)a.mayLeave=true;   // never turn round in view: leave by the edge or the mist
-    var endU=a.dir>0?ar[1]:ar[0],hiddenEnd=a.mayLeave&&((a.dir>0?ar[1]>=.97:ar[0]<=.03)||(a.mist||0)>.7);
-    if(dt&&!hiddenEnd&&!a.leaving&&(a.u-endU)*a.dir>0){a.leaving=.001;if(a.visit){a.visit.point.taken=null;a.visit=null;}}   // an end in plain view: it walks on and fades out instead of turning
+    var endU=a.dir>0?ar[1]:ar[0],hiddenEnd=a.mayLeave&&(a.dir>0?ar[1]>=.97:ar[0]<=.03);   // only the painting's own edges hide a leaving animal
+    if(dt&&!hiddenEnd&&!a.leaving&&a.st!=='turn'&&(a.u-endU)*a.dir>0){if(a.visit){a.visit.point.taken=null;a.visit=null;}a.st='turn';a.t=0;a.turnK=0;a.turnAt=endU;}   // an end in plain view: it stops and turns back, it never fades out
     if(a.leaving&&dt){a.leaving+=dt;a.vis=Math.max(0,1-a.leaving/1.4);if(a.vis<=0){a.leaving=0;a.st='away';a.t=0;a.wait=Pt.rnd(2,6);a.contacts=null;return;}}
     if(dt&&a.st==='turn'){a.u=dmp(a.u,a.turnAt!=null?a.turnAt:endU,2,dt);a.turnK=Math.min(1,a.t/1.3);if(a.turnK>=1){a.turnDone=a.shownTurn||a.turnDone;a.contacts=null;a.dir=-a.dir;a.mayLeave=null;a.st='rest';a.t=0;a.wait=Pt.rnd(1,3);a.turnK=0;a.skipPoi=false;a.turnAt=null;}}
     if(dt&&((a.dir>0&&a.u>ar[1]+.07)||(a.dir<0&&a.u<ar[0]-.07))){if(a.visit){a.visit.point.taken=null;a.visit=null;}a.contacts=null;a.st='away';a.t=0;a.wait=Pt.rnd(1,4);return;}
@@ -478,9 +499,9 @@
     pose.head={rot:hd};pose.ears={rot:ea};pose.tail={rot:tl};pose.tailtip={rot:tp-tl};
     var acc=(o.lift-a.lastLift)/Math.max(dt,.001);a.lastLift=o.lift;var fj=a.S.fluff;
     o.jig=[spring(a,'jx',-a.dir*pace*.006*fj,50,7,dt),spring(a,'jy',clamp(acc/(hb*8),-1,1)*.018*fj,100,8,dt)];
-    var lifted=clamp(o.lift/hb,0,1);if((a.vis==null?1:a.vis)>.02)view.world.shadow(gx,gy-hb*.01,w*.85*(1-lifted*.4),w*.13*(1-lifted*.3),.3*(1-lifted*.7)*(a.vis==null?1:a.vis)*(1-(a.mist||0)));
+    var lifted=clamp(o.lift/hb,0,1);if((a.vis==null?1:a.vis)>.02)view.world.shadow(gx,gy-hb*.01,w*.85*(1-lifted*.4),w*.13*(1-lifted*.3),.3*(1-lifted*.7)*(a.vis==null?1:a.vis));
     if(a.S.cute){body.pose=body.pose||{};var hp=body.pose.head=Object.assign({},body.pose.head||{});hp.sc=a.S.cute;o.sy=(o.sy||1)*.97;}
-    o.bg=B;o.rect=r;o.feet=hb*.1;o.nzo=a.nzo;o.alpha=a.vis*(1-(a.mist||0));o.grass=a.slope?.4:1;o.haze=(B.haze||0)*(1-dz*.5)+(a.mist||0)*.8;
+    o.bg=B;o.rect=r;o.feet=hb*.1;o.nzo=a.nzo;o.alpha=a.vis;o.grass=a.slope?.4:1;o.haze=(B.haze||0)*(1-dz*.5)+(a.mist||0)*.8;
     if(a.crouch&&a.hopping&&!this.frozen){var k=a.hk,chain=a.chain,wS=chain?0:1-sstep(0,.14,k),wL=sstep(.2,.34,k)*(1-sstep(.58,.74,k)),wC=1-wS-wL;
       if(k>.88&&!a.next_)wS=sstep(.88,1,k),wC=1-wS;
       var base={x:o.x,y:o.y,face:o.face,bg:B,rect:r,nzo:a.nzo,haze:o.haze,grass:1,feet:o.feet,jig:[0,0]},lift=o.lift;
