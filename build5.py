@@ -159,7 +159,7 @@ roles = ''.join(f'<li class="role{" click" if _rk(o) else ""}"><p class="r-when"
 edu = (f'<div class="edu"><div class="edu-top"><h3>Johns Hopkins University</h3><span>Class of 2028</span></div>'
        f'<p class="deg">{esc(C.EDU_DEGREE)} · {esc(C.EDU_DOUBLE)}</p><p class="more2">{esc(C.EDU_MORE)}</p></div>')
 home = f'''<section class="view" id="v-home">
-<header class="hero"><div class="page"><div class="inner"><h1>{esc(C.HELLO)} Mariam.</h1>
+<header class="hero"><div class="page"><div class="inner"><h1>{esc(C.HELLO)} Mariam!</h1>
 <div class="hside"><p class="lede">{esc(C.LEDE_MAIN)}</p><p class="lede2">{esc(C.LEDE_ONE)}</p><p class="go"><a class="btn hb" href="#work">Experience</a><a class="btn hb ghost" href="#cv">CV</a></p></div></div>
 <a class="down" href="#home-edu"><span>Education, roles and skills</span><i aria-hidden="true"></i></a></div></header>
 {sheet(f'<section class="block now" id="home-edu">{pm("hedgehog-cap", "m-hedge")}<h2>Education</h2>{edu}<h2 class="h-roles" id="home-now">Current roles</h2><ul class="roles">{roles}</ul></section>{learning}')}
