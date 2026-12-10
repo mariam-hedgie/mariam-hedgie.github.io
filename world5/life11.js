@@ -58,7 +58,7 @@
   var SPEC={'polarbear-walk':{gait:'walk',speed:.007,rate:.5,fluff:.7,size:.052,bear:true},penguin:{gait:'waddle',speed:.006,rate:1.5,fluff:.3,size:.026},alpaca:{gait:'walk',speed:.008,rate:.6,fluff:.7,size:.06},llama:{gait:'walk',speed:.009,rate:.6,fluff:.5,size:.062},fennec:{gait:'trot',speed:.02,rate:1.2,fluff:.5,size:.05},koala:{gait:'sit',size:.05,fluff:.3},otter:{gait:'sit',size:.06,fluff:.3},arcticfox:{gait:'trot',speed:.018,rate:1,fluff:.8,size:.045},polarbear:{gait:'sit',speed:0,rate:0,fluff:.4,size:.036},snowhare:{gait:'sit',speed:0,rate:0,fluff:.4,size:.034},bunny:{gait:'hop',speed:0.05,rate:1.2,fluff:.5,size:0.07},pom:{gait:'trot',speed:0.03,rate:1.7,fluff:1,size:0.075},
     persian:{gait:'walk',speed:0.016,rate:.7,fluff:.9,size:0.085},hedgehog:{gait:'shuffle',speed:0.012,rate:2.2,fluff:.3,size:0.05},
     fox:{gait:'trot',speed:0.03,rate:1.5,fluff:.5,size:0.06},redpanda:{gait:'walk',speed:0.016,rate:.8,fluff:.6,size:0.06},
-    snowleopard:{gait:'walk',speed:0.008,rate:.6,fluff:.6,size:.045,cute:1.17,stride:.6}};/* the snow leopard takes shorter steps so it walks tall instead of stalking low */SPEC['polarbear-walk'].cute=1.15;SPEC.polarbear.cute=1.14;SPEC.bunny2={gait:'sit',size:.032,fluff:.5};SPEC['enaga-perched']={gait:'sit',size:.02,fluff:.2};
+    snowleopard:{gait:'walk',speed:0.008,rate:.6,fluff:.6,size:.045,cute:1.08,tall:1.12,stride:.6}};/* the snow leopard takes shorter steps so it walks tall instead of stalking low */SPEC['polarbear-walk'].cute=1.15;SPEC.polarbear.cute=1.14;SPEC.bunny2={gait:'sit',size:.032,fluff:.5};SPEC['enaga-perched']={gait:'sit',size:.02,fluff:.2};
 
   function Life(world,imgs){this.w=world;this.imgs=imgs;this.cast=[];this.occ=[];this.T=0;this.P={x:-1e4,y:-1e4,t:-1e9,v:0};this.scrollKick=0;var self=this,lastY=scrollY;
     addEventListener('pointermove',function(e){var now=performance.now(),dt=Math.max(16,now-self.P.t);self.P.v=Math.hypot(e.clientX-self.P.x,e.clientY-self.P.y)/dt*1000;self.P.x=e.clientX;self.P.y=e.clientY;self.P.t=now;},{passive:true});
@@ -452,7 +452,7 @@
         a.next_=a.st==='go'&&!a.yielding&&a.hops<4;if(a.hk>=1){a.hopping=false;a.lastEnd=a.t;if(a.st==='go'&&a.hops>Pt.rnd(2,5)){a.st='rest';a.t=0;a.wait=Pt.rnd(2,5);a.hops=0;a.lastEnd=null;}
           else if(a.st==='go'&&!a.yielding){a.hopping=true;a.hk=0;a.chain=true;a.hops++;}}}   // chain straight into the next hop from the crouch
       if(dt)a.vel=a.hopping?a.S.speed:0;}
-    else{a.ph+=step/(STRIDE[g]*(a.S.stride||1)*a.S.size*mx(.75,1.12,dz));a.u+=a.dir*step;}
+    else{a.ph+=step*(r[4]||1)/(STRIDE[g]*(a.S.stride||1)*a.S.size*mx(.75,1.12,dz));a.u+=a.dir*step;}   /* same stride the feet are planted with, so they never drift behind */
     a.v=dmp(a.v,a.tv,a.hurry<.9?.6:.18,dt);
     if(dt&&this.crowds(a,view,u,a.slope?a.slope(u):v,a.u,a.slope?a.slope(a.u):a.v)){a.u=pu;a.v=pv;a.vel=0;if(a.hopping){a.hopping=false;a.hk=0;}a.yieldT=.8;a.yielding=true;a.hardStuck=(a.hardStuck||0)+dt;if(a.hardStuck>2.5&&a.st==='go'){a.hardStuck=0;this.turnOrWait(a,a.u);}}else if(dt)a.hardStuck=0;   // rule: a step may never push it further into another animal or object; boxed in for a while, it turns back
     if(dt&&a.mayLeave==null)a.mayLeave=true;   // never turn round in view: leave by the edge or the mist
@@ -522,7 +522,7 @@
     var acc=(o.lift-a.lastLift)/Math.max(dt,.001);a.lastLift=o.lift;var fj=a.S.fluff;
     o.jig=[spring(a,'jx',-a.dir*pace*.006*fj,50,7,dt),spring(a,'jy',clamp(acc/(hb*8),-1,1)*.018*fj,100,8,dt)];
     var lifted=clamp(o.lift/hb,0,1);if((a.vis==null?1:a.vis)>.02)view.world.shadow(gx,gy-hb*.01,w*.85*(1-lifted*.4),w*.13*(1-lifted*.3),.3*(1-lifted*.7)*(a.vis==null?1:a.vis));
-    if(a.S.cute){body.pose=body.pose||{};var hp=body.pose.head=Object.assign({},body.pose.head||{});hp.sc=a.S.cute;o.sy=(o.sy||1)*.97;}
+    if(a.S.cute){body.pose=body.pose||{};var hp=body.pose.head=Object.assign({},body.pose.head||{});hp.sc=a.S.cute;o.sy=(o.sy||1)*(a.S.tall||.97);}
     o.bg=B;o.rect=r;o.feet=hb*.1;o.nzo=a.nzo;o.alpha=a.vis;o.grass=a.slope?.4:1;o.haze=(B.haze||0)*(1-dz*.5)+(a.mist||0)*.8;
     if(a.crouch&&a.hopping&&!this.frozen){var k=a.hk,chain=a.chain,wS=chain?0:1-sstep(0,.14,k),wL=sstep(.2,.34,k)*(1-sstep(.58,.74,k)),wC=1-wS-wL;
       if(k>.88&&!a.next_)wS=sstep(.88,1,k),wC=1-wS;

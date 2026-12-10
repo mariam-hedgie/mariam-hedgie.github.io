@@ -125,6 +125,7 @@ main{position:relative;z-index:2}
   .feat{row-gap:5px}.feat .kick{font-size:13.5px}.feat .trio p.res{font-size:15.5px}.feat .tags{margin-top:3px}
   .tile{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;padding-inline:3px}
   .tile .th{width:52px;height:52px}.tile .tl{flex-direction:column}
+  .tile:not(:has(.th)){grid-template-columns:minmax(0,1fr) auto}
 }
 
 .paper{padding:18px 0}.paper h3{font-size:clamp(20px,1.89vw,23px);line-height:1.15}.paper .meta{color:var(--muted);font-size:17px;font-style:italic;margin:5px 0 10px}
