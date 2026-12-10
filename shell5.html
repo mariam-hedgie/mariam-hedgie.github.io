@@ -631,6 +631,11 @@ html.dt-open{overflow:hidden}
 .rows>div:not(.click),.pub{cursor:default}
 .rows>div:not(.click):hover,.pub:hover{background:none;transform:none;box-shadow:none}
 @media (hover:none){.feat:hover,.tile:hover,.rows>div.click:hover,.role.click:hover{transform:none;box-shadow:none}}
+
+/* scroll cue: the chevron stays put inside its pill (no bounce out of it); hover nudges the whole pill instead */
+.down i{animation:none!important;transform:rotate(45deg)!important}
+/* hero sits lower, in the open sky just above the valley between the hills and the peak */
+@media (min-width:900px){.hero{padding-block-start:clamp(48px,15vh,170px)!important}}
 </style>
 </head>
 <body>
