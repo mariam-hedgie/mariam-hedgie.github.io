@@ -584,6 +584,9 @@
           "https://github.com/mariam-hedgie/computer-assisted-surgery",
           "github-logo"
         ]
+      ],
+      "pj": [
+        "Surgical digital twin"
       ]
     },
     "Functional Neurosurgery Lab, Johns Hopkins School of Medicine": {
@@ -602,6 +605,11 @@
           "https://github.com/mariam-hedgie/beta-burst-phase-targeting",
           "github-logo"
         ]
+      ],
+      "pj": [
+        "Phase-dependent stimulation",
+        "Similarity analysis",
+        "Beta burst targeting"
       ]
     },
     "ARCADE Lab, Laboratory for Computational Sensing and Robotics": {
@@ -615,6 +623,9 @@
           "https://github.com/mariam-hedgie/surgical-rag-scene-understanding",
           "github-logo"
         ]
+      ],
+      "pj": [
+        "Surgical retrieval"
       ]
     },
     "AI in Digital Health Lab, IIT Bombay": {
@@ -643,6 +654,9 @@
           "https://huggingface.co/AIDELab-IITBombay/RadJEPA",
           "cube"
         ]
+      ],
+      "pj": [
+        "RadJEPA"
       ]
     },
     "Movement Neuroscience and Rehabilitation Technology Lab, IIT Bombay": {
@@ -662,7 +676,16 @@
           "LumaViewPro",
           "https://github.com/EtalumaSupport/LumaViewPro",
           "github-logo"
+        ],
+        [
+          "LumaQuant Pro overview",
+          "https://github.com/mariam-hedgie/lumaquant-pro-public",
+          "github-logo"
         ]
+      ],
+      "pj": [
+        "LumaQuant Pro",
+        "LumaViewPro"
       ]
     },
     "Biomedical Data Science": {
@@ -695,6 +718,10 @@
           "https://github.com/Johns-Hopkins-URC-Mars-Rover/KeyboardDetection",
           "github-logo"
         ]
+      ],
+      "pj": [
+        "Rover navigation",
+        "Autonomous typing"
       ]
     },
     "Brain Computer Interface Society": {

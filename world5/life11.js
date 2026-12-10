@@ -68,7 +68,8 @@
   // a path is a list of [u, v] points in the painting; loop paths wrap around; 'rest' marks points where it likes to stop
   // area: [u0,u1,v0,v1] of ground in the painting. Animals cross it in one direction, rest now and then, drift nearer or farther,
   // leave past the edge of the painting, stay away for a while, and come back from either side. So they never flip round in view.
-  Life.prototype.add=function(sp,band,area,opt){opt=opt||{};var a={oneWay:opt.oneWay||0,pois:opt.pois||null,st0:opt.rest||null,sp:sp,S:SPEC[sp],band:band,area:area,depth:opt.depth||[area[2],area[3]],slope:opt.slope||null,
+  Life.prototype.add=function(sp,band,area,opt){opt=opt||{};if(!opt.oneWay){if(!band.flow)band.flow=Math.random()<.5?1:-1;opt.oneWay=band.flow;}   // rule: everyone in a scene walks the same way, so no two ever meet head on; they overtake on another lane or wait behind
+    var a={oneWay:opt.oneWay||0,pois:opt.pois||null,st0:opt.rest||null,sp:sp,S:SPEC[sp],band:band,area:area,depth:opt.depth||[area[2],area[3]],slope:opt.slope||null,
       u:opt.u!=null?opt.u:Pt.rnd(area[0],area[1]),v:opt.v!=null?opt.v:Pt.rnd(area[2],area[3]),tv:0,dir:opt.oneWay||(Math.random()<.5?1:-1),st:'go',t:0,wait:0,bout:Pt.rnd(3,7),ph:Math.random(),vel:0,
       sp_:{},lastLift:0,nzo:[Math.random(),Math.random()]};a.tv=a.v;if(a.st0){a.st='rest';a.wait=Pt.rnd(6,12);a.act='sniff';}a.body=new Pt.Body(this.w,this.imgs[sp],RIGS[sp]);if(sp==='bunny'){a.crouch=new Pt.Body(this.w,this.imgs['bunny-crouch'],RIGS['bunny-crouch']);a.leap=new Pt.Body(this.w,this.imgs['bunny-leap'],RIGS['bunny-leap']);}this.cast.push(a);return a;};
   // drop a walker at a random free spot. At the start anywhere; later only where it is out of sight but about to scroll into view.
@@ -107,10 +108,10 @@
   // Rule 1 of the ground: nobody stands on top of anybody. Every grounded body (walkers, sitters on the ground, objects) keeps its box clear of the others,
   // at any depth. A move is refused when it would make the overlap with anyone bigger than it was. Birds, butterflies and branch sitters are exempt.
   function solid(o){return o.st!=='away'&&!o.branch&&!o.aloft&&(o.area&&!o.kind||o.kind==='sitter'||o.kind==='thing');}
-  Life.prototype.footprint=function(a,view,u,v){var r=view.rect(a.band),Wp=r[2],dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1),w=Wp/(r[4]||1)*a.S.size*mx(.75,1.12,dz),hb=w*a.body.ar,gx=r[0]+u*Wp,gy=r[1]+v*r[3];return [gx-w*.42,gy-hb*.95,gx+w*.42,gy+2];};
+  Life.prototype.footprint=function(a,view,u,v){var r=view.rect(a.band),Wp=r[2],dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1),w=Wp/(r[4]||1)*a.S.size*mx(.75,1.12,dz),hb=w*a.body.ar,gx=r[0]+u*Wp,gy=r[1]+v*r[3];return [gx-w*.55,gy-hb*1.1,gx+w*.55,gy+4];};   // the same box it is drawn in
   function lap(a,b){var x=Math.min(a[2],b[2])-Math.max(a[0],b[0]),y=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return x>0&&y>0?x*y:0;}
   Life.prototype.crowds=function(a,view,u0,v0,u1,v1){if(u0===u1&&v0===v1)return false;var A=this.footprint(a,view,u0,v0),B=this.footprint(a,view,u1,v1),before=0,after=0,band=view.rect(a.band)[1];
-    for(var i=0;i<this.cast.length;i++){var o=this.cast[i];if(o===a||o.band!==a.band||!o.screenBox||!solid(o))continue;var q=shifted(o.screenBox,0,band-(o.boxY??band)),pad=3;q=[q[0]+pad*2,q[1]+pad*2,q[2]-pad*2,q[3]-pad];   // its box, a little trimmed of drawing padding
+    for(var i=0;i<this.cast.length;i++){var o=this.cast[i];if(o===a||o.band!==a.band||!o.screenBox||!solid(o))continue;var q=shifted(o.screenBox,0,band-(o.boxY??band));   // its whole drawn box
       before+=lap(A,q);after+=lap(B,q);}
     return after>before+.5;};
   // the nearest animal standing in its lane just ahead (same band, feet at about the same depth), or null
@@ -121,13 +122,18 @@
       if(!intersects(look,b,2))continue;var d=Math.abs(ox-cx);if(d<bd){bd=d;best=o;}}
     return best;};
   // after waiting a moment: on open ground it steps to a nearer or farther lane; on a ridge (or facing a sitter) it turns back the way it came
+  // rule: no one turns round in view. Seen, it pauses where it is; it only turns while off screen
+  function seen(a,view){var b=a.screenBox;if(!b)return false;var W=view&&view.W||innerWidth,H=view&&view.H||innerHeight;return b[2]>0&&b[0]<W&&b[3]>0&&b[1]<H;}
+  Life.prototype.turnOrWait=function(a,at){if(a.visit){a.visit.point.taken=null;a.visit=null;}
+    if(seen(a,this.view)){a.st='rest';a.t=0;a.wait=Pt.rnd(2,4);a.vel=0;a.act='stand';return;}
+    a.st='turn';a.t=0;a.turnK=0;a.turnAt=at;};
   Life.prototype.giveWay=function(a,o){a.stuck=0;
     if(!a.slope&&a.area[3]-a.area[2]>.06){var up=(o.v||0)>=a.v,tv=clamp(a.v+(up?-1:1)*.07,a.area[2],a.area[3]);if(Math.abs(tv-a.v)>.03){a.tv=tv;return;}}
     var meeting=o.kind==='sitter'||o.kind==='thing'||o.st!=='go'||o.dir===-a.dir;
     if(!meeting)return;   // just following someone slower: wait behind them
     if(o.dir===-a.dir&&o.st==='go'&&actorPriority(o)===actorPriority(a)&&this.cast.indexOf(o)<this.cast.indexOf(a)&&o.stuck>0)return;   // two meeting head on: only one of them turns
-    if(a.visit){a.visit.point.taken=null;a.visit=null;}a.st='turn';a.t=0;a.turnK=0;a.turnAt=a.u;};
-  Life.prototype.frame=function(dt,view){
+    this.turnOrWait(a,a.u);};
+  Life.prototype.frame=function(dt,view){this.view=view;
     var world=this.w,items=[],self=this,live=!this.frozen&&performance.now()-this.P.t<4000;
     world.textClear=view.clear.bind(view);world.actorAlpha=1;
     this.T+=dt;this.scrollKick=Math.max(0,this.scrollKick-dt*.8);
@@ -146,7 +152,7 @@
         var rect=view.rect(a.band);
         planned=shifted(planned,(a.dir||1)*(a.vel||0)*rect[2]*.65,rect[1]-(a.boxY??rect[1]));
       }
-      var yieldNow=!!(planned&&reservations.some(r=>intersects(planned,r.box,10)));
+      var cx0=a.screenBox?(a.screenBox[0]+a.screenBox[2])/2:0,yieldNow=!!(planned&&reservations.some(r=>intersects(planned,r.box,10)&&(!a.area||((r.box[0]+r.box[2])/2-cx0)*(a.dir||1)>0)));   // only someone ahead makes it wait, never someone behind
       var blocker=a.area&&!a.kind&&a.st!=='away'&&a.st!=='turn'?self.blockerAhead(a):null;   // ground animals never walk through each other
       if(blocker)yieldNow=true;
       a.yieldT=yieldNow?.8:Math.max(0,(a.yieldT||0)-dt);a.yielding=a.yieldT>0;
@@ -392,8 +398,10 @@
     view.world.dab(x,y,s*(p.leaf?1.6:1.2),s*flip,a*(1-this.w.night),p.c);};
   Life.prototype.doWalker=function(a,dt,view,live,kick){var P=this.P,T=this.T,B=a.band,r=view.rect(B),Wp=r[2],ar=a.area;a.t+=dt;
     if(a.st==='away'&&!this.frozen&&a.t>a.wait&&this.movers(a)>=2)a.wait=a.t+Pt.rnd(2,5);
-    if(a.st==='away'){if(!this.frozen&&a.t>a.wait){a.st='go';a.t=0;a.dir=a.oneWay||(Math.random()<.5?1:-1);a.vel=0;a.sp_={};a.hopping=false;a.vis=1;a.cool=0;a.visit=null;a.mayLeave=null;a.bout=Pt.rnd(3,7);
-      if(!this.drop(a,view,false)){var hidL=ar[0]<=.03,hidR=ar[1]>=.97;if(a.dir>0&&!hidL&&hidR)a.dir=-1;else if(a.dir<0&&!hidR&&hidL)a.dir=1;a.vis=1;a.u=a.dir>0?ar[0]-.06:ar[1]+.06;a.v=a.tv=a.slope?a.slope(a.u):Pt.rnd(ar[2],ar[3]);}}else return;}
+    if(a.st==='away'){if(!this.frozen&&a.t>a.wait){a.st='go';a.t=0;a.dir=a.oneWay||a.dir||1;a.vel=0;a.sp_={};a.hopping=false;a.vis=1;a.cool=0;a.visit=null;a.mayLeave=null;a.bout=Pt.rnd(3,7);
+      var through=ar[0]<=.03&&ar[1]>=.97;   // a path that runs edge to edge: back in at the far edge, same heading
+      if(through||!this.drop(a,view,false)){var hidL=ar[0]<=.03,hidR=ar[1]>=.97;if(a.dir>0&&!hidL&&hidR)a.dir=-1;else if(a.dir<0&&!hidR&&hidL)a.dir=1;a.vis=1;a.u=a.dir>0?ar[0]-.06:ar[1]+.06;a.v=a.tv=a.slope?a.slope(a.u):Pt.rnd(ar[2],ar[3]);}}else return;}
+    var u00=a.u,v00=a.v;   // where it stood at the start of this frame
     var v=a.v,u=a.u;if(a.slope)v=a.slope(u);a.mist=a.slope?sstep(.67,.76,v):0;
     var gx=r[0]+u*Wp,gy=r[1]+v*r[3];var dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1),w=Wp/(r[4]||1)*a.S.size*mx(.75,1.12,dz),body=a.body,hb=w*body.ar;
     var hx=gx+a.dir*w*.35,hy=gy-hb*.6,dx=P.x-hx,dy=P.y-hy,d=Math.hypot(dx,dy),ahead=dx*a.dir>0,near=w*.8+120,far=Math.max(420,view.W*.38),onscreen=gy>-200&&gy<view.H+250;
@@ -435,7 +443,7 @@
     }
     a.vel=dmp(a.vel,tgt,tgt>a.vel?.85:1.7,dt);
     var g=a.S.gait,pace=a.vel/a.S.speed,go=pace>.05||!!a.hopping,cyc=clamp(pace,0,1);
-    var pu=a.u,pv=a.v;   // where it stood, in case this step is not allowed
+    var pu=u00,pv=v00;   // where it stood at the start of the frame, in case any of this frame's moves is not allowed
     // ---- move: the step cycle follows the distance covered
     var step=visit&&visit.stage==='brake'?Math.min(a.vel*dt,Math.max(0,(visit.point.u-a.u)*a.dir)):a.vel*dt;
     if(g==='hop'){var hopLen=STRIDE.hop*a.S.size*mx(.75,1.12,dz);
@@ -446,10 +454,10 @@
       if(dt)a.vel=a.hopping?a.S.speed:0;}
     else{a.ph+=step/(STRIDE[g]*a.S.size*mx(.75,1.12,dz));a.u+=a.dir*step;}
     a.v=dmp(a.v,a.tv,a.hurry<.9?.6:.18,dt);
-    if(dt&&this.crowds(a,view,u,a.slope?a.slope(u):v,a.u,a.slope?a.slope(a.u):a.v)){a.u=pu;a.v=pv;a.vel=0;if(a.hopping){a.hopping=false;a.hk=0;}a.yieldT=.8;a.yielding=true;a.hardStuck=(a.hardStuck||0)+dt;if(a.hardStuck>2.5&&a.st==='go'){a.hardStuck=0;if(a.visit){a.visit.point.taken=null;a.visit=null;}a.st='turn';a.t=0;a.turnK=0;a.turnAt=a.u;}}else if(dt)a.hardStuck=0;   // rule: a step may never push it further into another animal or object; boxed in for a while, it turns back
+    if(dt&&this.crowds(a,view,u,a.slope?a.slope(u):v,a.u,a.slope?a.slope(a.u):a.v)){a.u=pu;a.v=pv;a.vel=0;if(a.hopping){a.hopping=false;a.hk=0;}a.yieldT=.8;a.yielding=true;a.hardStuck=(a.hardStuck||0)+dt;if(a.hardStuck>2.5&&a.st==='go'){a.hardStuck=0;this.turnOrWait(a,a.u);}}else if(dt)a.hardStuck=0;   // rule: a step may never push it further into another animal or object; boxed in for a while, it turns back
     if(dt&&a.mayLeave==null)a.mayLeave=true;   // never turn round in view: leave by the edge or the mist
     var endU=a.dir>0?ar[1]:ar[0],hiddenEnd=a.mayLeave&&(a.dir>0?ar[1]>=.97:ar[0]<=.03);   // only the painting's own edges hide a leaving animal
-    if(dt&&!hiddenEnd&&!a.leaving&&a.st!=='turn'&&(a.u-endU)*a.dir>0){if(a.visit){a.visit.point.taken=null;a.visit=null;}a.st='turn';a.t=0;a.turnK=0;a.turnAt=endU;}   // an end in plain view: it stops and turns back, it never fades out
+    if(dt&&!hiddenEnd&&!a.leaving&&a.st!=='turn'&&(a.u-endU)*a.dir>0){a.u=endU;this.turnOrWait(a,endU);}   // an end in plain view: it stops and turns back, it never fades out
     if(a.leaving&&dt){a.leaving+=dt;a.vis=Math.max(0,1-a.leaving/1.4);if(a.vis<=0){a.leaving=0;a.st='away';a.t=0;a.wait=Pt.rnd(2,6);a.contacts=null;return;}}
     if(dt&&a.st==='turn'){a.u=dmp(a.u,a.turnAt!=null?a.turnAt:endU,2,dt);a.turnK=Math.min(1,a.t/1.3);if(a.turnK>=1){a.turnDone=a.shownTurn||a.turnDone;a.contacts=null;a.dir=-a.dir;a.mayLeave=null;a.st='rest';a.t=0;a.wait=Pt.rnd(1,3);a.turnK=0;a.skipPoi=false;a.turnAt=null;}}
     if(dt&&((a.dir>0&&a.u>ar[1]+.07)||(a.dir<0&&a.u<ar[0]-.07))){if(a.visit){a.visit.point.taken=null;a.visit=null;}a.contacts=null;a.st='away';a.t=0;a.wait=Pt.rnd(1,4);return;}

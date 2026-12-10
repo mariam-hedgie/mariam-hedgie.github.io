@@ -56,16 +56,19 @@
     var ridge=[[-.1,.7],[0,.668],[.023,.654],[.05,.633],[.078,.61],[.11,.582],[.143,.555],[.168,.545],[.191,.545],[.223,.553],[.249,.563],[.27,.581],[.302,.596],[.335,.604],[.374,.628],[.4,.639],[.433,.654],[.465,.668],[.5,.683],[.56,.71]];   // traced on the lit crest of the near hill, so paws stay on the snow line
     function onRidge(u){for(var i=1;i<ridge.length;i++){if(u<=ridge[i][0]){var a=ridge[i-1],b=ridge[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge[ridge.length-1][1];}
     // mountains: only snow animals. Two snow leopards, two penguins, polar bears and birds; every path ends off the edge or in the mist, so no one turns round in view
-    life.add('snowleopard',M,[-.04,.5,.55,.55],{slope:onRidge,depth:[.5,.6],u:.12,pois:[{u:.14,v:.545},{u:.22,v:.526,act:'rest'},{u:.3,v:.55},{u:.36,v:.575,act:'rest'}]});   // both ends of its ridge are hidden (off the edge, and in the mist), so it can come and go either way
     window.__ridges={};var ridge2=[[.5,.715],[.53,.703],[.55,.692],[.58,.675],[.604,.659],[.63,.64],[.649,.625],[.67,.613],[.694,.603],[.715,.594],[.735,.588],[.76,.588],[.794,.595],[.81,.601],[.86,.617],[.95,.64],[1.1,.68]];   // the crest of the front ridge on the right, traced on the painting
-    __ridges.front=ridge2;
+    var crest=ridge.filter(function(q){return q[0]<=.465;}).concat([[.5,.688]],ridge2.filter(function(q){return q[0]>=.53;}));   // one crest from the left edge to the right edge: the back ridge runs down into the front ridge
+    function onCrest(u){for(var i=1;i<crest.length;i++){if(u<=crest[i][0]){var a=crest[i-1],b=crest[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return crest[crest.length-1][1];}
+    var crestDir=Math.random()<.5?1:-1;window.__crestDir=crestDir;M.flow=crestDir;   // everyone on the crest walks the same way: they leave one edge and come back in at the other
+    __ridges.front=crest;
     function onRidge2(u){for(var i=1;i<ridge2.length;i++){if(u<=ridge2[i][0]){var a=ridge2[i-1],b=ridge2[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge2[ridge2.length-1][1];}
-    life.add('snowleopard',M,[.5,1.08,.6,.6],{slope:onRidge2,depth:[.5,.6],u:.9,pois:[{u:.62,v:.6},{u:.86,v:.62,act:'rest'}]});
+    life.add('snowleopard',M,[-.06,1.1,.6,.6],{oneWay:crestDir,slope:onCrest,depth:[.5,.6],u:.12,pois:[{u:.14,v:.545},{u:.22,v:.526,act:'rest'},{u:.3,v:.55},{u:.36,v:.575,act:'rest'}]});
+    life.add('snowleopard',M,[-.06,1.1,.6,.6],{oneWay:crestDir,slope:onCrest,depth:[.5,.6],u:.9,pois:[{u:.62,v:.6},{u:.86,v:.62,act:'rest'}]});
     // the polar bear cub walks the shoulders of the big right peak, heavy and slow; the penguin waddles on the near ridge
     var ridge3=[[.6,.6],[.66,.545],[.72,.505],[.78,.478],[.84,.49],[.9,.52],[.98,.56],[1.1,.6]];
     function onRidge3(u){for(var i=1;i<ridge3.length;i++){if(u<=ridge3[i][0]){var a=ridge3[i-1],b=ridge3[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge3[ridge3.length-1][1];}
     life.add('polarbear-walk',M,[.6,1.08,.5,.5],{slope:onRidge3,depth:[.45,.6],u:.76,pois:[{u:.72,v:.505,act:'rest'},{u:.84,v:.49,act:'rest'},{u:.94,v:.54}]});
-    life.add('penguin',M,[-.04,.48,.6,.6],{slope:onRidge,depth:[.5,.6],u:.4,pois:[{u:.4,v:.585},{u:.45,v:.61,act:'rest'}]});life.add('penguin',M,[-.04,.48,.6,.6],{slope:onRidge,depth:[.5,.6],u:.05,pois:[{u:.1,v:.565,act:'rest'},{u:.3,v:.55}]});
+    life.add('penguin',M,[-.06,1.1,.6,.6],{oneWay:crestDir,slope:onCrest,depth:[.5,.6],u:.4,pois:[{u:.4,v:.585},{u:.45,v:.61,act:'rest'}]});life.add('penguin',M,[-.06,1.1,.6,.6],{oneWay:crestDir,slope:onCrest,depth:[.5,.6],u:.05,pois:[{u:.1,v:.565,act:'rest'},{u:.3,v:.55}]});
     life.sitter('polarbear',M,.722,.596,{dir:-1});   // a polar bear cub sitting on the ridge right of the peak (still in view now the mountains sit further right)
     life.flock(M,5);
     life.flyer(M,{size:.03});

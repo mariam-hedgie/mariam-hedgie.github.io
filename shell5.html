@@ -636,6 +636,43 @@ html.dt-open{overflow:hidden}
 .down i{animation:none!important;transform:rotate(45deg)!important}
 /* hero placement */
 @media (min-width:900px){.hero{padding-block-start:clamp(64px,16vh,170px)!important}.hero .inner{margin-left:calc(var(--logo-x,40px) + 4vw)!important;width:min(440px,30vw)!important}.hero h1{white-space:nowrap}}   /* left edge lines up with the MARIAM logo; the block sits in the upper-left third, the peak balances it in the right half */
+
+/* mascots live inside their glass boxes, never over the painting (where they would hide the animals) or under the top bar */
+.vhead .inner{position:relative}
+.m-mouse2,.m-fox,.m-owlg{top:50%!important;bottom:auto!important;right:22px!important;transform:translateY(-50%);width:62px!important}
+.vhead .inner h1,.vhead .inner p{padding-right:84px}
+.m-hedge{top:16px!important;right:22px!important;width:52px!important}
+#home-edu>h2:first-of-type{padding-right:70px}
+.contact .mascot{top:18px!important;right:24px;width:70px;transform:none!important}
+.contact .bubble{bottom:auto;top:12px;right:calc(100% + 8px)}
+@media (max-width:600px){.m-mouse2,.m-fox,.m-owlg{width:46px!important;right:14px!important}.vhead .inner h1,.vhead .inner p{padding-right:58px}.m-hedge{width:44px!important;top:12px!important}.contact .mascot{width:56px;top:14px!important}}
+
+/* links that leave the site open in a new tab */
+#detail .dt-card.wide{width:min(1000px,94vw);max-width:none;height:90vh;max-height:none}
+#detail .dt-card.wide .dt-in{display:flex;flex-direction:column;height:100%}
+.pdf-bar{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.pdf-dl{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;text-decoration:none;color:var(--text);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+.pdf-dl:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.pdf-view{flex:1;width:100%;min-height:320px;border:0;border-radius:14px;background:#fff;box-shadow:0 2px 14px rgba(60,40,90,.12)}
+
+.pd-rel{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pd-rk{width:100%;margin:0 0 2px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rel{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;background:color-mix(in srgb,var(--bg) 60%,transparent);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);transition:transform .2s,background-color .2s}
+.rel::after{content:" →";margin-left:4px}
+.rel:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--bg) 85%,transparent)}
+
+/* CV: two tabs, each an embedded PDF with its own download and new-tab icons */
+.cv-actions{display:none}
+.cv-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid color-mix(in srgb,var(--text) 10%,transparent);margin-bottom:14px}
+.cv-tabs button{height:38px;padding:0 18px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:transparent;cursor:pointer}
+.cv-tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.cv-tabs button:not([aria-selected="true"]):hover{color:var(--text);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.cv-pane[hidden]{display:none!important}
+.cv-pane{position:relative}
+.cv-tools{position:absolute;top:-56px;right:0;z-index:2;display:flex;gap:6px}
+.cv-ic{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;color:var(--text);background:color-mix(in srgb,var(--bg) 60%,transparent);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.cv-ic:hover{background:color-mix(in srgb,var(--bg) 85%,transparent);transform:translateY(-1px)}
+@media (max-width:700px){.cv-tools{position:static;margin-bottom:10px}.cv-ic{background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--text)}}
 </style>
 </head>
 <body>
@@ -721,26 +758,37 @@ html.dt-open{overflow:hidden}
   function calm(){return root.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches;}
   var EASE='cubic-bezier(.22,.9,.24,1)';
   function from(r,F){return 'translate('+((r.left+r.width/2)-(F.left+F.width/2))+'px,'+((r.top+r.height/2)-(F.top+F.height/2))+'px) scale('+Math.max(.05,r.width/F.width)+','+Math.max(.05,r.height/F.height)+')';}
-  function openFor(b){if(busy)return;var it=hostOf(b),src=dr.querySelector('.pd[data-pj="'+b.dataset.pj+'"]');if(!it||!src)return;
-    openItem=it;openBtn=b;inner.innerHTML=src.innerHTML;inner.scrollTop=0;var t=inner.querySelector('.pd-t');if(t)t.id='dt-title';
+  function openFor(b){var it=hostOf(b),src=dr.querySelector('.pd[data-pj="'+b.dataset.pj+'"]');if(!it||!src)return;showCard(it,b,src.innerHTML,false);}
+  // a poster opens in the same glass card, grown out of the link that was clicked
+  function openPoster(a){var title=(a.closest('.pd,.feat,.tile,.rows>div,.pub,article,li')||a).querySelector('.pd-t,h3,h4,b,strong');var name=title?title.textContent.replace(/\s*→\s*$/,''):'Poster';
+    var src=a.getAttribute('href');showCard(a,a,'<p class="pd-k">Poster</p><h3 class="pd-t">'+name.replace(/</g,'&lt;')+'</h3><div class="pdf-bar"><a class="pdf-dl" href="'+src+'" download aria-label="Download poster" title="Download"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</a><a class="pdf-dl" href="'+src+'" target="_blank" rel="noopener">Open in a new tab</a></div><iframe class="pdf-view" src="'+src+'#view=FitH&navpanes=0" title="'+name.replace(/"/g,'&quot;')+'"></iframe>',true);}
+  function showCard(it,b,html,wide){if(busy)return;
+    openItem=it;openBtn=b;card.classList.toggle('wide',!!wide);inner.innerHTML=html;inner.scrollTop=0;var t=inner.querySelector('.pd-t');if(t)t.id='dt-title';
     saved=scrollY;lay.hidden=false;root.classList.add('dt-open','modal');b.setAttribute('aria-expanded','true');
     var F=card.getBoundingClientRect(),S=it.getBoundingClientRect();it.classList.add('lifted');
     if(!calm()){busy=true;
-      lay.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
-      card.animate([{transform:from(S,F),borderRadius:'18px',opacity:.55},{transform:'none',borderRadius:'28px',opacity:1}],{duration:480,easing:EASE});
-      inner.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,delay:230,easing:'ease-out',fill:'backwards'});
-      xb.animate([{opacity:0},{opacity:1}],{duration:240,delay:260,fill:'backwards'}).finished.then(function(){busy=false;},function(){busy=false;});}
+      lay.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
+      card.animate([{transform:from(S,F),borderRadius:'18px',opacity:.55},{transform:'none',borderRadius:'28px',opacity:1}],{duration:360,easing:EASE});
+      inner.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,delay:170,easing:'ease-out',fill:'backwards'});
+      xb.animate([{opacity:0},{opacity:1}],{duration:200,delay:190,fill:'backwards'}).finished.then(function(){busy=false;},function(){busy=false;});}
     (t||xb).focus({preventScroll:true});}
   function closeItem(back){if(!openItem||busy)return;var it=openItem,b=openBtn;
     function done(){lay.hidden=true;root.classList.remove('dt-open','modal');it.classList.remove('lifted');b.setAttribute('aria-expanded','false');openItem=null;openBtn=null;busy=false;inner.innerHTML='';
       if(back)b.focus({preventScroll:true});window.dispatchEvent(new Event('mh-view'));}
     if(calm()){done();return;}
     busy=true;var F=card.getBoundingClientRect(),S=it.getBoundingClientRect();
-    inner.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'});xb.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});
-    lay.animate([{opacity:1},{opacity:0}],{duration:380,delay:80,easing:'ease-in',fill:'forwards'});
-    card.animate([{transform:'none',borderRadius:'28px',opacity:1},{transform:from(S,F),borderRadius:'18px',opacity:.4}],{duration:400,delay:60,easing:'cubic-bezier(.5,0,.75,.2)',fill:'forwards'})
+    inner.animate([{opacity:1},{opacity:0}],{duration:110,fill:'forwards'});xb.animate([{opacity:1},{opacity:0}],{duration:100,fill:'forwards'});
+    lay.animate([{opacity:1},{opacity:0}],{duration:290,delay:60,easing:'ease-in',fill:'forwards'});
+    card.animate([{transform:'none',borderRadius:'28px',opacity:1},{transform:from(S,F),borderRadius:'18px',opacity:.4}],{duration:300,delay:40,easing:'cubic-bezier(.5,0,.75,.2)',fill:'forwards'})
       .finished.then(function(){card.getAnimations().concat(inner.getAnimations(),xb.getAnimations(),lay.getAnimations()).forEach(function(x){x.cancel();});done();},done);}
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href$=".pdf"]');if(!a||!/posters\//.test(a.getAttribute('href'))||e.metaKey||e.ctrlKey||e.shiftKey||innerWidth<700)return;if(a.closest('#detail .pdf-bar'))return;
+    e.preventDefault();e.stopPropagation();if(openItem){var c=calm;calm=function(){return true;};closeItem(false);calm=c;}openPoster(a);},true);   // posters open in the glass card (phones keep the browser's own viewer)
   document.querySelectorAll('.pj-more').forEach(function(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-haspopup','dialog');b.addEventListener('click',function(e){e.stopPropagation();openFor(b);});});
+  // a role card lists the projects that came out of it; choosing one swaps the card's contents in place
+  inner.addEventListener('click',function(e){var r=e.target.closest('.rel');if(!r)return;var src=dr.querySelector('.pd[data-pj="'+r.dataset.goPj+'"]');if(!src)return;
+    function swap(){inner.innerHTML=src.innerHTML;inner.scrollTop=0;var t=inner.querySelector('.pd-t');if(t){t.id='dt-title';t.focus({preventScroll:true});}inner.querySelectorAll('a[href]').forEach(function(a){if(/^https?:|\.pdf/.test(a.getAttribute('href'))){a.target='_blank';a.rel='noopener';}});}
+    if(calm()){swap();return;}
+    inner.animate([{opacity:1},{opacity:0,transform:'translateX(-12px)'}],{duration:140,easing:'ease-in'}).finished.then(function(){swap();inner.animate([{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});});});
   xb.addEventListener('click',function(){closeItem(true);});
   lay.addEventListener('click',function(e){if(e.target===lay)closeItem(true);});   // a click outside the card closes it
   document.addEventListener('keydown',function(e){if(!openItem)return;
@@ -853,5 +901,8 @@ html.dt-open{overflow:hidden}
 %%MOTION%%
 </script>
 <script>(function(){function f(){var b=document.querySelector('.brand');if(b)document.documentElement.style.setProperty('--logo-x',Math.round(b.getBoundingClientRect().left)+'px');}f();addEventListener('resize',f);addEventListener('load',f);})();</script>
+<script>(function(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(/^https?:/.test(h)||/\.pdf($|#)/.test(h)){a.target='_blank';a.rel='noopener';}});})();</script>
+<script>(function(){var tabs=[...document.querySelectorAll('.cv-tabs [role=tab]')];function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){pick(t);});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];pick(n);n.focus();}});});})();</script>
 </body>
 </html>

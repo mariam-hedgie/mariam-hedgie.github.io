@@ -11,8 +11,8 @@
   /* ---------- painted pieces ---------- */
   // band: 0 = mountains, .35 = forest. fx/fy = ground point as a fraction of the band; w = width as a fraction of the (unscaled) band width
   var SPOT={
-    'rover-mini':{band:0,fx:[.575,.675],fy:.65,w:.032,speed:.0022,ridge:'front'},   // drives slowly out and back along the crest of the front ridge (the same traced line the snow leopard walks), tilting with it
-    droid:{band:.35,fx:[.035,.15],fy:.86,w:.026,speed:.0034},            // rolls through the clearing
+    'rover-mini':{band:0,fx:[-.06,1.1],fy:.65,w:.032,speed:.0032,ridge:'front',wrap:1},   // drives the whole crest (the line the snow leopards walk), one way like them: out at one edge, back in at the other
+    droid:{band:.35,fx:[-.06,.15],fy:.86,w:.026,speed:.0034},            // rolls through the clearing
     'signal-flower':{band:.35,fx:.955,fy:.9,w:.026,sway:1},              // grows at the edge of the flower bed
     balloons:{band:.35,fx:.885,fy:.47,w:.034,bob:1}                       // tied to a branch on the right-hand tree
   };
@@ -29,9 +29,10 @@
     if(a.mv&&dt>0&&!window.__life.frozen){var m=a.mv;
       if(m.wait>0)m.wait-=dt;
       else{var nu=a.u+m.dir*s.speed*dt*(1+.6*Math.sin(T/2.3));                  // a gentle, uneven pace
-        if(nu<s.fx[0]||nu>s.fx[1]){m.dir=-m.dir;m.wait=1.2+Math.random()*1.5;}  // the end of its track: rest, then turn
+        var px=r[0]+r[2]*a.u,py=r[1]+r[3]*groundAt(s,a.u),seen=px>-w&&px<view.W+w&&py>-w&&py<view.H+w;   // never turns round where you can see it
+        if(nu<s.fx[0]||nu>s.fx[1]){if(s.wrap)a.u=m.dir>0?s.fx[0]:s.fx[1];else if(!seen)m.dir=-m.dir;else m.wait=1.5+Math.random()*2;}  // track end: wrap round off screen, or wait there until nobody is looking
         else{var nx=r[0]+r[2]*nu,ny=r[1]+r[3]*groundAt(s,nu),h=w*a.body.ar,box=[nx-w*.5,ny-h,nx+w*.5,ny],b=hits(box,others(window.__life,a),6);
-          if(b&&((b[0]+b[2])/2-nx)*m.dir>0){m.dir=-m.dir;m.wait=.8+Math.random()*1.4;}   // someone ahead: stop and go back
+          if(b&&((b[0]+b[2])/2-nx)*m.dir>0){if(!seen)m.dir=-m.dir;m.wait=.8+Math.random()*1.4;}   // someone ahead: wait behind them
           else a.u=nu;}}}
     a.v=groundAt(s,a.u);var x=r[0]+r[2]*a.u,y=r[1]+r[3]*a.v,face=a.mv?a.mv.dir:(s.face||1),pitch=0;
     if(s.ground||s.ridge){var d=.01,sl=(groundAt(s,a.u+d)-groundAt(s,a.u-d))*r[3]/(2*d*r[2]);pitch=Math.atan(sl)*57.3*face;}   // wheels follow the surface
@@ -48,7 +49,7 @@
       joined[k]=1;var img=new Image();img.onload=function(){
         var a={kind:'thing',sp:k,s:s,band:hasBand.band,u:Array.isArray(s.fx)?s.fx[0]+(s.fx[1]-s.fx[0])*Math.random():s.fx,v:s.fy,aloft:!!s.bob,
           nzo:[Math.random(),Math.random()],sp_:{},body:new Painted.Body(L.w,img,{ground:[.5,s.base||.97],grid:10,regions:{}})};
-        if(Array.isArray(s.fx))a.mv={dir:Math.random()<.5?-1:1,wait:0};
+        if(Array.isArray(s.fx))a.mv={dir:s.wrap&&window.__crestDir||(Math.random()<.5?-1:1),wait:0};
         a.step=step;L.cast.push(a);};img.src=N[k];});
     if(Object.keys(joined).length<Object.keys(N).filter(function(k){return SPOT[k];}).length)setTimeout(join,400);})();
 

@@ -177,7 +177,9 @@ def drawer_html():
 ROLE_KICK = {}
 def role_detail(name, k):
     d = C.ROLE_DETAILS[name]
-    return f'<div class="pd" data-pj="role-{k}" hidden><p class="kick">{esc(ROLE_KICK.get(name, name))}</p><h2 class="pd-t" tabindex="-1">{esc(d["t"])}</h2>{trio(d)}{tags(d["l"], True)}</div>'
+    rel = ''.join(f'<button type="button" class="rel" data-go-pj="{next(i for i, q in enumerate(PJ) if q["n"] == n)}">{esc(n)}</button>' for n in d.get('pj', []) if any(q["n"] == n for q in PJ))
+    rel = f'<div class="pd-rel"><p class="pd-rk">Projects from this role</p>{rel}</div>' if rel else ''
+    return f'<div class="pd" data-pj="role-{k}" hidden><p class="kick">{esc(ROLE_KICK.get(name, name))}</p><h2 class="pd-t" tabindex="-1">{esc(d["t"])}</h2>{trio(d)}{tags(d["l"], True)}{rel}</div>'
 for _n, _w, _x in C.LABS: ROLE_KICK[_n] = f'{_n} · {_w}'
 for _g, _rows in C.MORE:
     for _n, _r, _w in _rows: ROLE_KICK[_n] = ' · '.join(v for v in (_n, _w) if v)
@@ -217,10 +219,15 @@ corner = '<img class="fr-bird" src="%%BIRD%%" alt="">'
 photo = f'<div class="frame"><img src="headshot.jpg" width="480" height="576" alt="Portrait of Mariam">{corner}</div>'
 
 if (ROOT / 'cv.pdf').is_file():
-    cv_inner = ('<section class="block cvbox cvpdf"><div class="cv-actions"><a class="btn" href="cv.pdf" download>Download full CV</a>'
-                '<a class="btn" href="resume.pdf" target="_blank" rel="noopener">One-page resume</a>'
-                '<a class="btn" href="cv.pdf" target="_blank" rel="noopener">Open in a new tab</a></div>'
-                '<object class="cv-frame" data="cv.pdf#view=FitH" type="application/pdf" aria-label="CV"><p>Your browser can\u2019t show the PDF here. <a href="cv.pdf">Open the CV</a>.</p></object></section>')
+    def _pane(k, f, label, on):
+        return (f'<div class="cv-pane" role="tabpanel" id="cvp-{k}" aria-labelledby="cvt-{k}"{"" if on else " hidden"}>'
+                f'<div class="cv-tools"><a class="cv-ic" href="{f}" download aria-label="Download {label}" title="Download {label}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Download</span></a>'
+                f'<a class="cv-ic" href="{f}" target="_blank" rel="noopener" aria-label="Open {label} in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>New tab</span></a></div>'
+                f'<object class="cv-frame" data="{f}#view=FitH&amp;navpanes=0" type="application/pdf" aria-label="{label}"><p>Your browser can\u2019t show the PDF here. <a href="{f}">Open the {label}</a>.</p></object></div>')
+    cv_inner = ('<section class="block cvbox cvpdf"><div class="cv-tabs" role="tablist" aria-label="Documents">'
+                '<button type="button" role="tab" id="cvt-cv" aria-controls="cvp-cv" aria-selected="true">Full CV</button>'
+                '<button type="button" role="tab" id="cvt-res" aria-controls="cvp-res" aria-selected="false" tabindex="-1">One-page resume</button></div>'
+                + _pane('cv', 'cv.pdf', 'full CV', True) + _pane('res', 'resume.pdf', 'one-page resume', False) + '</section>')
 else:
     cv_inner = (f'<section class="block cvbox"><p>A PDF copy is available on request.</p><p><a class="btn" href="mailto:{esc(C.EMAIL)}?subject=CV%20request">Request by email</a> <a class="btn" href="#work">View experience</a></p></section>')
 cv = f'''<section class="view" id="v-cv" hidden>{head("CV", "Education, research, publications and teaching.", pm("owl-glasses", "m-owlg"))}
