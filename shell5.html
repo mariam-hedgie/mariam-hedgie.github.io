@@ -391,10 +391,13 @@ h3.sub{font-size:16px;color:var(--accent-ink);margin:26px 0 4px}
 .cw-key{position:absolute;top:23px;right:0;margin:0;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
 .cw-key i{width:6px;height:6px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent-ink) 55%,transparent)}
 /* hero: a centred title over the painting, with two clear next steps */
-.hero .inner{margin-inline:auto;text-align:center;max-width:46ch!important}
-.hero{padding-block-start:clamp(64px,11vh,120px)!important}
-.hero .lede{margin-inline:auto}
-.hero .go{justify-content:center;margin-top:20px}
+/* hero sits in the sky, left-aligned with the page text below it */
+.hero .inner{margin-inline:0;text-align:left;max-width:none!important}
+.hero{padding-block-start:clamp(18px,3.2vh,40px)!important}
+.hero h1{font-size:clamp(38px,4.6vw,64px)!important;margin-bottom:10px!important}
+.hero .lede{margin:0 0 4px;max-width:none}
+.hero .go{justify-content:flex-start;margin-top:12px}
+.hero .btn.hb{height:38px!important;padding:0 18px!important}
 .hero .btn.hb{margin:0;height:42px;padding:0 20px;font-size:14.5px;letter-spacing:.02em;background:var(--accent);color:var(--on-accent);text-shadow:none;transition:transform .25s var(--ease),background-color .2s}
 .hero .btn.hb:hover{transform:translateY(-2px)}
 .hero .btn.hb.ghost{background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--text)}

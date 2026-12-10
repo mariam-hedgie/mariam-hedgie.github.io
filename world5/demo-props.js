@@ -1,7 +1,7 @@
 /* Demo only: shows two ways to hint at CS, neuro and robotics in the painted world.
    Off unless the address has ?demo=a (props on the animals) or ?demo=b (small objects in the world). */
 (function(){
-  var PAINT=window.__PROPS||{},live=['eeg','glasses','laptop','hardhat','neuron'].every(function(k){return PAINT[k];});
+  var PAINT=window.__PROPS||{},live=['helmet','glasses','laptop','hardhat','neuron','coffee'].every(function(k){return PAINT[k];});
   var m=(location.search.match(/demo=([ab])/)||[])[1];if(!m&&live)m='a';if(!m)return;   // props go live for everyone once all five painted pieces exist
   var NS='http://www.w3.org/2000/svg';
   var css=document.createElement('style');css.textContent=`
@@ -35,10 +35,12 @@
 
   /* ---------- props, drawn small and soft so they read as part of the painting ---------- */
   var P={
-    // neuro: a lilac EEG cap with electrode dots
-    eeg:'<path d="M4 22 Q4 2 24 2 Q44 2 44 22 Q24 16 4 22Z" fill="#c9b6ea"/><path d="M8 18 Q24 6 40 18" fill="none" stroke="#9a83c9" stroke-width="1.2"/><path d="M24 3 V17" stroke="#9a83c9" stroke-width="1.2"/>'+
-        '<circle cx="12" cy="14" r="2.6" fill="#f6c3d6"/><circle cx="24" cy="8" r="2.6" fill="#f6c3d6"/><circle cx="36" cy="14" r="2.6" fill="#f6c3d6"/><circle cx="18" cy="17" r="2.2" fill="#fff3b0" class="dm-blink"/><circle cx="31" cy="17" r="2.2" fill="#fff3b0" class="dm-blink" style="animation-delay:1.2s"/>'+
-        '<path d="M44 20 q8 4 6 14" fill="none" stroke="#9a83c9" stroke-width="1.2"/>',
+    // space and robotics: a round helmet with a springy antenna
+    helmet:'<path d="M6 26 Q6 4 26 4 Q46 4 46 26Z" fill="#f4eefb" stroke="#b9a6d9" stroke-width="1.4"/><path d="M4 24 H48 V29 H4Z" fill="#c9b6ea"/><path d="M14 14 Q26 8 38 14 L36 20 Q26 15 16 20Z" fill="rgba(170,210,240,.75)"/>'+
+        '<path d="M26 4 C26 -2 30 -2 28 -6 S24 -10 27 -13" fill="none" stroke="#9a83c9" stroke-width="1.6"/><circle cx="27" cy="-14" r="3.4" fill="#ff8fa8" class="dm-blink"/>',
+    // a tiny takeaway coffee
+    coffee:'<path d="M8 10 H32 L29 44 H11Z" fill="#f6efe6" stroke="#b9a6d9" stroke-width="1.2"/><path d="M9.5 20 H30.5 L29.6 31 H10.4Z" fill="#c9b6ea"/><path d="M20 27 c-2 -2 -4 0 -2 2 l2 2 2 -2 c2 -2 0 -4 -2 -2z" fill="#f6b2cf"/><rect x="6" y="6" width="28" height="5" rx="2" fill="#e8dcf3"/>'+
+        '<path d="M15 3 q-3 -4 0 -8 M24 3 q-3 -4 0 -8" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.6" stroke-linecap="round" class="dm-bob"/>',
     // CS: round glasses
     glasses:'<circle cx="10" cy="10" r="7" fill="rgba(255,255,255,.35)" stroke="#5b4a74" stroke-width="2"/><circle cx="28" cy="10" r="7" fill="rgba(255,255,255,.35)" stroke="#5b4a74" stroke-width="2"/><path d="M17 9 Q19 7 21 9" fill="none" stroke="#5b4a74" stroke-width="2"/>',
     // CS: a tiny laptop with code on screen
@@ -56,9 +58,10 @@
     // which animal wears what; dx/dy are fractions of the animal's drawn width, measured from its feet
     // which animal wears what, placed against the animal's drawn outline (bbox): hx = how far toward its face, top = offset in heights, w = width in body widths
     var WEAR={
-      penguin:[{p:'eeg',vb:[56,36],w:.7,hx:.52,top:-.12,min:24}],
+      penguin:[{p:'helmet',vb:[52,46],w:.72,hx:.52,top:-.3,min:24}],
       fox:[{p:'glasses',vb:[38,20],w:.32,hx:.86,top:.14,min:18},{p:'laptop',vb:[48,32],w:.42,hx:1.25,top:.62,min:26}],
       'polarbear-walk':[{p:'hardhat',vb:[48,32],w:.36,hx:.82,top:-.2,min:24}],
+      redpanda:[{p:'coffee',vb:[40,46],w:.22,hx:.95,top:.42,min:14}],
       hedgehog:[{p:'neuron',vb:[42,62],w:.55,hx:.05,top:-1.2,min:26}]
     };
     var made=new Map(),seen=new Map();
@@ -93,7 +96,7 @@
       {width:'clamp(38px,4.2vw,58px)'});
     rover.style.top='36.5%';
     // neuro: a brain-wave line drawn faintly through the clouds
-    add(600,60,'<path d="M0 30 C30 30 40 30 60 30 S80 6 95 30 110 54 125 30 140 22 160 30 220 30 240 30 260 4 275 30 290 52 305 30 330 30 400 30 420 30 440 10 455 30 470 50 485 30 520 30 600 30" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round" stroke-dasharray="180 60" style="animation:dm-dash 6s linear infinite"/>',
+    add(600,60,'<path d="M0 30 C30 30 40 30 60 30 S80 6 95 30 110 54 125 30 140 22 160 30 220 30 240 30 260 4 275 30 290 52 305 30 330 30 400 30 420 30 440 10 455 30 470 50 485 30 520 30 560 30 600 30" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round" stroke-dasharray="180 60" style="animation:dm-dash 6s linear infinite"/>',
       {left:'70%',top:'15%',width:'26%',opacity:'.9'});
     // robotics: a little robot arm watering a flower in the meadow
     add(90,80,'<rect x="6" y="66" width="26" height="10" rx="3" fill="#cfc4e6" stroke="#7d6a9e" stroke-width="1.4"/>'+
