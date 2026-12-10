@@ -12,8 +12,11 @@
   // band: 0 = mountains, .35 = forest. fx/fy = ground point as a fraction of the band; w = width as a fraction of the (unscaled) band width
   var SPOT={
     'rover-mini':{band:0,fx:[-.06,1.1],fy:.65,w:.056,speed:.0032,ridge:'front',wrap:1},   // drives the whole crest (the line the snow leopards walk), one way like them: out at one edge, back in at the other
+    robodog:{band:0,fx:[-.06,1.1],fy:.65,w:.04,speed:.0032,ridge:'front',wrap:1,trot:1},   // a little robot dog walks the crest with the rover, at the same pace
+    drone:{band:.72,fx:[.08,.92],fy:.34,w:.065,speed:.0022,bob:1},        // hovers and drifts slowly over the meadow
+    'robot-arm':{band:.72,fx:.14,fy:.56,w:.07,sway:.5},                  // stands at the left edge of the meadow, clear of the text, watering the signal flower beside it
     droid:{band:.35,fx:[-.06,.15],fy:.86,w:.04,speed:.0034},            // rolls through the clearing
-    'signal-flower':{band:.35,fx:.955,fy:.9,w:.026,sway:1},              // grows at the edge of the flower bed
+    'signal-flower':{band:.72,fx:.19,fy:.565,w:.042,sway:1},           // grows in the meadow under the robot arm's watering can (it was hidden behind the front bushes)
     balloons:{band:.35,fx:.885,fy:.47,w:.034,bob:1}                       // tied to a branch on the right-hand tree
   };
   var css=document.createElement('style');css.textContent=
@@ -24,19 +27,20 @@
   // depth order and masks. It joins the cast as kind 'thing', so animals treat it as solid and give way to it.
   function groundAt(s,u){var g=s.ground||(s.ridge&&window.__ridges&&__ridges[s.ridge]);if(!g)return s.fy;if(u<=g[0][0])return g[0][1];for(var i=1;i<g.length;i++)if(u<=g[i][0]){var a=g[i-1],b=g[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}return g[g.length-1][1];}
   function hits(box,list,pad){for(var i=0;i<list.length;i++){var b=list[i];if(box[0]-pad<b[2]&&box[2]+pad>b[0]&&box[1]-pad<b[3]&&box[3]+pad>b[1])return b;}return null;}
-  function others(L,self){var out=[];L.cast.forEach(function(c){if(c===self||!c.body||!c.body.bbox||c.st==='away'||c.aloft||c.branch)return;if(!(c.area||c.kind==='sitter'||c.kind==='thing'))return;if(c.band!==self.band)return;out.push(c.body.bbox);});return out;}
+  function others(L,self){var out=[];L.cast.forEach(function(c){if(c===self||!c.body||!c.body.bbox||c.st==='away'||c.aloft||c.branch)return;if(!(c.area||c.kind==='sitter'||c.kind==='thing'))return;if(c.band!==self.band)return;if(c.kind==='sitter'&&self.v!=null&&Math.abs(c.v-self.v)>.006)return;   /* sitters just off the path: pass behind them */out.push(c.body.bbox);});return out;}
   function step(a,dt,view){var s=a.s,r=view.rect(a.band),kk=r[4]||1,w=r[2]/kk*s.w,T=performance.now()/1000;
     if(a.mv&&dt>0&&!window.__life.frozen){var m=a.mv;
       if(m.wait>0)m.wait-=dt;
       else{var nu=a.u+m.dir*s.speed*dt*(1+.6*Math.sin(T/2.3));                  // a gentle, uneven pace
         var px=r[0]+r[2]*a.u,py=r[1]+r[3]*groundAt(s,a.u),seen=px>-w&&px<view.W+w&&py>-w&&py<view.H+w;   // never turns round where you can see it
         if(nu<s.fx[0]||nu>s.fx[1]){if(s.wrap)a.u=m.dir>0?s.fx[0]:s.fx[1];else if(!seen)m.dir=-m.dir;else m.wait=1.5+Math.random()*2;}  // track end: wrap round off screen, or wait there until nobody is looking
-        else{var nx=r[0]+r[2]*nu,ny=r[1]+r[3]*groundAt(s,nu),h=w*a.body.ar,box=[nx-w*.5,ny-h,nx+w*.5,ny],b=hits(box,others(window.__life,a),6);
+        else{var nx=r[0]+r[2]*nu,ny=r[1]+r[3]*groundAt(s,nu),h=w*a.body.ar,box=[nx-w*.5,ny-h,nx+w*.5,ny],b=a.aloft?null:hits(box,others(window.__life,a),6);
           if(b&&((b[0]+b[2])/2-nx)*m.dir>0){if(!seen)m.dir=-m.dir;m.wait=.8+Math.random()*1.4;}   // someone ahead: wait behind them
           else a.u=nu;}}}
     a.v=groundAt(s,a.u);var x=r[0]+r[2]*a.u,y=r[1]+r[3]*a.v,face=a.mv?a.mv.dir:(s.face||1),pitch=0;
     if(s.ground||s.ridge){var d=.01,sl=(groundAt(s,a.u+d)-groundAt(s,a.u-d))*r[3]/(2*d*r[2]);pitch=Math.atan(sl)*57.3*face;}   // wheels follow the surface
-    if(s.sway)pitch+=Math.sin(T*1.4)*4;
+    if(s.sway)pitch+=Math.sin(T*1.4)*4*(s.sway===1?1:s.sway);
+    if(s.trot&&a.mv&&a.mv.wait<=0&&!window.__life.frozen){var tp=T*6.5+a.nzo[0]*6;y-=w*.03*Math.abs(Math.sin(tp));pitch+=Math.sin(tp*2)*1.5;}   // a soft trotting bob so it walks rather than slides
     if(s.bob)y-=w*.06*(1+Math.sin(T*1.75));
     if(y<-w*3||y>view.H+w*2)return;
     if(!a.aloft)view.world.shadow(x,y,w*.8,w*.12,.24);

@@ -45,7 +45,7 @@
     });
   }
   function size(){if(window.__glowSize)__glowSize();W=innerWidth;H=innerHeight;TW=Math.max(W,H*1.25);TL=(W-TW)/2;world.size(W,H,Math.min(2,devicePixelRatio||1));view.W=W;view.H=H;}
-  var P1=['mountains','mountains-n','forest','forest-n','meadow','meadow-n','snowleopard','polarbear-walk','polarbear','penguin','owl-flying','owl-downstroke','owl-level','owl-flare','enaga-up','enaga-down','enaga-folded'];
+  var P1=['mountains','mountains-n','forest','forest-n','meadow','meadow-n','snowleopard','polarbear-walk','polarbear-sit-cute','seal-sit','penguin-sit','penguin','owl-flying','owl-downstroke','owl-level','owl-flare','enaga-up','enaga-down','enaga-folded'];
   var P2=Object.keys(A).filter(function(k){return P1.indexOf(k)<0;});
   Promise.all(P1.map(load)).then(function(){
     bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,k:1.26,fade:[-2,-1],haze:.12},
@@ -69,7 +69,7 @@
     function onRidge3(u){for(var i=1;i<ridge3.length;i++){if(u<=ridge3[i][0]){var a=ridge3[i-1],b=ridge3[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge3[ridge3.length-1][1];}
     life.add('polarbear-walk',M,[.6,1.08,.5,.5],{slope:onRidge3,depth:[.45,.6],u:.76,pois:[{u:.72,v:.505,act:'rest'},{u:.84,v:.49,act:'rest'},{u:.94,v:.54}]});
     life.add('penguin',M,[-.06,1.1,.6,.6],{oneWay:crestDir,slope:onCrest,depth:[.5,.6],u:.4,pois:[{u:.4,v:.585},{u:.45,v:.61,act:'rest'}]});life.add('penguin',M,[-.06,1.1,.6,.6],{oneWay:crestDir,slope:onCrest,depth:[.5,.6],u:.05,pois:[{u:.1,v:.565,act:'rest'},{u:.3,v:.55}]});
-    life.sitter('polarbear',M,.722,.596,{dir:-1});   // a polar bear cub sitting on the ridge right of the peak (still in view now the mountains sit further right)
+    life.sitter('penguin-sit',M,.697,.613,{dir:-1});life.sitter('polarbear-sit-cute',M,.722,.606,{dir:-1});life.sitter('seal-sit',M,.75,.6,{dir:-1});   // three friends sitting together just in front of the crest, right of the peak; the rover and walkers pass behind them
     life.flock(M,5);
     life.flyer(M,{size:.03});
     var glow=new Glow(document.getElementById('glow'));
