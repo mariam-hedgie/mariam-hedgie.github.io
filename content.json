@@ -51,7 +51,7 @@
     ],
     [
       "Machine learning",
-      "PyTorch, TensorFlow, scikit-learn, CUDA, CNNs, Transformers, Self-supervised learning"
+      "PyTorch, TensorFlow, scikit-learn, CUDA, CNNs, U-Net, Transformers, Self-supervised learning, QLoRA fine-tuning"
     ],
     [
       "Vision and perception",
@@ -59,7 +59,7 @@
     ],
     [
       "Robotics and simulation",
-      "ROS 2, AMBF"
+      "ROS 2, Nav2, YOLOv8, Stereo calibration, Point clouds, Surgical simulation (AMBF)"
     ],
     [
       "Language models",
@@ -87,7 +87,7 @@
       "Johns Hopkins Mars Rover",
       "President and software engineer",
       "Since Aug 2024",
-      "Leading the team and building the rover's software."
+      "Leading a University Rover Challenge team of 100+ engineers and building the rover's software."
     ]
   ],
   "FEATURED": [
@@ -103,8 +103,8 @@
       "a": "imaging",
       "t": "RadJEPA: Radiology Encoder for Chest X-Rays via Joint Embedding Predictive Architecture",
       "p": "Most chest X-ray models need labels or written reports to learn, and low-quality clinic images make it harder.",
-      "d": "I built the pipeline that adapts the self-supervised encoder to segmentation, classification and report writing.",
-      "r": "Matches models up to 13 times larger. Accepted to EMNLP 2026.",
+      "d": "I wrote most of the training and evaluation code, ran pretraining, and built the classification, segmentation and report-writing pipelines.",
+      "r": "The 86M-parameter encoder matches self-supervised encoders up to 13 times larger. Accepted to EMNLP 2026.",
       "l": [
         [
           "Paper",
@@ -160,7 +160,7 @@
       "t": "Transferring Phase-Prediction Models Across Patients",
       "p": "Each patient normally needs a baseline recording before stimulation can start.",
       "d": "I trained the phase-prediction model on other patients' data and on synthetic sine waves, then scored how closely the stimulation matched.",
-      "r": "Over 90% overlap with patient-specific training in the beta band.",
+      "r": "Stimulation-phase distributions overlapped over 90% with patient-specific training (beta band).",
       "l": [
         [
           "GitHub",
@@ -324,7 +324,7 @@
       "t": "Speech-to-Game Generation on an Arcade Cabinet",
       "p": "Making a game takes days, even for a small idea.",
       "d": "A team of four built an arcade cabinet that turns a spoken idea into a playable game in seconds.",
-      "r": "Best Use of Snowflake API, HopHacks 2026.",
+      "r": "Best Use of Snowflake API (MLH) and 2nd runner-up for SpacetimeDB, HopHacks 2026.",
       "l": [
         [
           "Demo",
@@ -355,7 +355,7 @@
   "PAPERS": [
     {
       "t": "RadJEPA: Radiology Encoder for Chest X-Rays via Joint Embedding Predictive Architecture",
-      "m": "Second author. Accepted to EMNLP 2026.",
+      "m": "A. A. H. Khan, Mariam H., P. Jalan, K. Jadhav. Accepted to EMNLP 2026.",
       "l": [
         [
           "Paper",
@@ -439,7 +439,7 @@
     ],
     [
       "AI in Digital Health Lab, IIT Bombay",
-      "From Dec 2025",
+      "Dec 2025 to Jan 2026",
       "AI diagnostics researcher. I adapt self-supervised encoders for chest X-ray understanding (RadJEPA)."
     ],
     [
@@ -561,7 +561,7 @@
         ],
         [
           "HopHacks Fall 2026",
-          "Best Use of Snowflake API and Best Use of SpacetimeDB",
+          "Best Use of Snowflake API (MLH) and 2nd runner-up, SpacetimeDB",
           ""
         ],
         [
