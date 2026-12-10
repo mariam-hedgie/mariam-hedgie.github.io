@@ -61,7 +61,7 @@
   var LEAF=['#e8955a','#d9644f','#f2c14e','#e57fa0','#c39bd8','#9cc77a','#f0a36b'];
   function leaf(top){var s=8+Math.random()*7;return {x:Math.random()*VW,y:top?-20-Math.random()*VH*.6:Math.random()*VH,s:s,vy:14+Math.random()*16,amp:14+Math.random()*26,ph:Math.random()*6.3,f:.5+Math.random()*.6,rot:Math.random()*6.3,vr:(Math.random()-.5)*1.6,c:LEAF[(Math.random()*LEAF.length)|0]};}
   function fly(){return {x:Math.random()*VW,y:VH*(.35+Math.random()*.62),vx:0,vy:0,ph:Math.random()*6.3,rate:.6+Math.random()*.9,r:1.4+Math.random()*1.2};}
-  var leaves=[],flies=[],star=null,nextStar=4+Math.random()*6,nightMix=isNight()?1:0;
+  var leaves=[],flies=[],star=null,nextStar=1.5+Math.random()*2.5,nightMix=isNight()?1:0;
   var nLeaves=VW<600?6:11,nFlies=VW<600?10:18;
   for(var i=0;i<nLeaves;i++)leaves.push(leaf(false));
   for(i=0;i<nFlies;i++)flies.push(fly());
@@ -89,12 +89,12 @@
       });
       nextStar-=dt;
       if(!star&&nextStar<=0){var fromLeft=Math.random()<.5,sx=VW*(fromLeft?.1+Math.random()*.45:.45+Math.random()*.45),sy=VH*(.04+Math.random()*.22),ang=(fromLeft?1:-1)*(.35+Math.random()*.25);
-        star={x:sx,y:sy,dx:Math.cos(ang)*(fromLeft?1:1),dy:Math.abs(Math.sin(ang)),len:110+Math.random()*80,t:0,dur:.9+Math.random()*.4,sp:520+Math.random()*200};if(!fromLeft)star.dx=-Math.abs(Math.cos(ang));}
+        star={x:sx,y:sy,dx:Math.cos(ang)*(fromLeft?1:1),dy:Math.abs(Math.sin(ang)),len:150+Math.random()*110,t:0,dur:1.1+Math.random()*.5,sp:520+Math.random()*200};if(!fromLeft)star.dx=-Math.abs(Math.cos(ang));}
       if(star){star.t+=dt;var k=star.t/star.dur,hx=star.x+star.dx*star.sp*star.t,hy=star.y+star.dy*star.sp*star.t,fade=Math.sin(Math.min(1,k)*3.1416)*nightMix;
         var tx=hx-star.dx*star.len,ty=hy-star.dy*star.len,lg=g.createLinearGradient(hx,hy,tx,ty);
         lg.addColorStop(0,'rgba(255,255,245,'+(.95*fade)+')');lg.addColorStop(1,'rgba(200,210,255,0)');
-        g.strokeStyle=lg;g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(hx,hy);g.lineTo(tx,ty);g.stroke();
-        if(k>=1){star=null;nextStar=7+Math.random()*9;}}
+        g.strokeStyle=lg;g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(hx,hy);g.lineTo(tx,ty);g.stroke();g.fillStyle='rgba(255,255,240,'+(.9*fade)+')';g.beginPath();g.arc(hx,hy,2,0,6.283);g.fill();
+        if(k>=1){star=null;nextStar=3+Math.random()*5;}}
       g.globalCompositeOperation='source-over';
     }
   }
