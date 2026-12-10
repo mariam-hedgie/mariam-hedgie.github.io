@@ -14,7 +14,7 @@
     if(active)TXT.push(...active.querySelectorAll('h1,h2,h3,h4,p,li,dt,dd,label,a,button,input,textarea,select,.pgn'));
   }
   var view=window.__view={world:world,W:0,H:0,text:[],ledges:[],boxes:[],reading:[],mountain:null,
-    rect:function(b){var k=(b.k&&W>=900&&W>=H*1.2)?b.k:1;return [TL,WY+b.y*TW,TW*k,BH*TW*k,k];},   // b.k scales a band from its top-left corner (mountains only, on wide screens) so the peak sits further right and leaves open sky for the hero text; the 5th value lets animals keep their usual size
+    rect:function(b){var k=(b.k&&W>=900&&W>=H*1.2)?b.k:1;return [TL,WY*(b.p||1)+b.y*TW,TW*k,BH*TW*k,k];},   // b.k scales a band from its top-left corner (mountains only, on wide screens) so the peak sits further right and leaves open sky for the hero text; the 5th value lets animals keep their usual size
     clear:function(x0,y0,x1,y1){return !this.text.some(function(q){return x0<q[2]&&x1>q[0]&&y0<q[3]&&y1>q[1];});},
     ambientClear:function(x0,y0,x1,y1){
       return this.clear(x0,y0,x1,y1)&&!this.reading.some(q=>x0<q.right&&x1>q.left&&y0<q.bottom&&y1>q.top);
@@ -48,8 +48,8 @@
   var P1=['mountains','mountains-n','forest','forest-n','meadow','meadow-n','snowleopard','polarbear-walk','polarbear','penguin','owl-flying','owl-downstroke','owl-level','owl-flare','enaga-up','enaga-down','enaga-folded'];
   var P2=Object.keys(A).filter(function(k){return P1.indexOf(k)<0;});
   Promise.all(P1.map(load)).then(function(){
-    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,k:1.26,fade:[-2,-1],haze:.12},
-      forest:{day:world.tex(imgs.forest),night:world.tex(imgs['forest-n']),y:.35,fade:[0,.3],haze:.04},
+    bands={mountains:{day:world.tex(imgs.mountains),night:world.tex(imgs['mountains-n']),y:0,k:1.26,p:.55,fade:[-2,-1],haze:.12},
+      forest:{day:world.tex(imgs.forest),night:world.tex(imgs['forest-n']),y:.35,p:.8,fade:[0,.3],haze:.04},
       meadow:{day:world.tex(imgs.meadow),night:world.tex(imgs['meadow-n']),y:.72,fade:[0,.3],haze:0,lift:[.47,.62]}};
     world._imgs=imgs;var life=new Life(world,imgs);window.__life=life;var M=bands.mountains,F=bands.forest,D=bands.meadow;
     // the ridge line the snow leopard walks along (v as a function of u)
