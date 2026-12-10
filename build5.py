@@ -140,13 +140,13 @@ courses = ''.join(pill_group(title, [(item, False) for item in completed] +
                              [(item, True) for item in planned])
                   for title, completed, planned in C.COURSE_GROUPS)
 def course_group(title, done, planned):
-    items = ''.join(f'<li>{esc(c)}</li>' for c in done) + ''.join(f'<li class="planned">{esc(c)}<span class="cw-next">upcoming</span></li>' for c in planned)
+    items = ''.join(f'<li>{esc(c)}</li>' for c in done) + ''.join(f'<li class="planned">{esc(c)}<span class="vh"> (upcoming)</span></li>' for c in planned)
     return f'<section class="cgrp"><h4>{esc(title)}</h4><ul>{items}</ul></section>'
 courses = ''.join(pill_group(title, [(x, False) for x in done] + [(x, True) for x in planned]) for title, done, planned in C.COURSE_GROUPS)
 cw_groups = ''.join(course_group(*g) for g in C.COURSE_GROUPS)
 learning = f"""<section class="block learning" id="home-skills" aria-labelledby="h-skills">
 <div class="lcol"><h2 id="h-skills">Skills</h2>{skills}</div>
-<div class="lcol cw"><h2>Coursework</h2><div class="cw-grid">{cw_groups}</div></div>
+<div class="lcol cw"><h2>Coursework</h2><p class="cw-key"><i aria-hidden="true"></i>Upcoming</p><div class="cw-grid">{cw_groups}</div></div>
 </section>"""
 def _rk(o): return next((k for k in getattr(C, 'ROLE_DETAILS', {}) if k.startswith(o)), None)
 _done = [c for _, d, _p in C.COURSE_GROUPS for c in d]; _next = [c for _, _d, p in C.COURSE_GROUPS for c in p]
@@ -263,8 +263,10 @@ rep['%%TEDDY%%'] = WMAP['teddy']
 rep['%%KOALA%%'] = WMAP['koala']
 rep['%%BIRD%%'] = WMAP['enaga-perched']
 rep['%%BFLY%%'] = f'<img class="p-wingL" src="{WMAP["butterfly-open"]}" alt="" loading="eager" decoding="async">'
+PROP_FILES = {'eeg': 'eeg-cap', 'glasses': 'glasses', 'laptop': 'laptop', 'hardhat': 'hardhat', 'neuron': 'neuron-balloon'}   # painted props for the hero animals
+PROPS = {k: f'props/{v}.png' for k, v in PROP_FILES.items() if (W5 / 'art' / 'props' / f'{v}.png').is_file()}
 page = (page.replace('%%W_WORLD%%', (W5 / 'world11.js').read_text()).replace('%%W_LIFE%%', (W5 / 'life11.js').read_text())
-            .replace('%%W_GLOW%%', (W5 / 'glow11.js').read_text()).replace('%%W_FRONT%%', (W5 / 'front.js').read_text()).replace('%%W_DEMO%%', (W5 / 'demo-props.js').read_text()).replace('%%W_SITE%%', (W5 / 'site.js').read_text().replace('%%WORLD_ASSETS%%', json.dumps(WMAP))))
+            .replace('%%W_GLOW%%', (W5 / 'glow11.js').read_text()).replace('%%W_FRONT%%', (W5 / 'front.js').read_text()).replace('%%W_DEMO%%', 'window.__PROPS=' + json.dumps(PROPS) + ';' + (W5 / 'demo-props.js').read_text()).replace('%%W_SITE%%', (W5 / 'site.js').read_text().replace('%%WORLD_ASSETS%%', json.dumps(WMAP))))
 for _ in range(2):
     for k, v in rep.items(): page = page.replace(k, v)
 def image_hints(match):
@@ -322,6 +324,9 @@ if site_url: page = page.replace('<meta property="og:type"', f'<meta property="o
 if (ROOT / 'og.jpg').is_file(): shutil.copyfile(ROOT / 'og.jpg', out / 'og.jpg')
 if (ROOT / 'cv.pdf').is_file(): shutil.copyfile(ROOT / 'cv.pdf', out / 'cv.pdf')
 if (ROOT / 'resume.pdf').is_file(): shutil.copyfile(ROOT / 'resume.pdf', out / 'resume.pdf')
+if PROPS:
+    (out / 'props').mkdir(exist_ok=True)
+    for v in PROPS.values(): shutil.copyfile(W5 / 'art' / v, out / v)
 if (ROOT / 'posters').is_dir(): shutil.copytree(ROOT / 'posters', out / 'posters', dirs_exist_ok=True)
 (out / 'index.html').write_text(page); shutil.copyfile(ROOT / 'headshot.jpg', out / 'headshot.jpg')
 vis = re.sub(r'base64,[A-Za-z0-9+/=]+', '', page)

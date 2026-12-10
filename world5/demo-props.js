@@ -1,7 +1,8 @@
 /* Demo only: shows two ways to hint at CS, neuro and robotics in the painted world.
    Off unless the address has ?demo=a (props on the animals) or ?demo=b (small objects in the world). */
 (function(){
-  var m=(location.search.match(/demo=([ab])/)||[])[1];if(!m)return;
+  var PAINT=window.__PROPS||{},live=['eeg','glasses','laptop','hardhat','neuron'].every(function(k){return PAINT[k];});
+  var m=(location.search.match(/demo=([ab])/)||[])[1];if(!m&&live)m='a';if(!m)return;   // props go live for everyone once all five painted pieces exist
   var NS='http://www.w3.org/2000/svg';
   var css=document.createElement('style');css.textContent=`
   #demo-layer{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -27,7 +28,8 @@
   layer.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><filter id="paint" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/><feGaussianBlur stdDeviation=".25"/></filter></defs></svg>';
   var chip=document.createElement('div');chip.id='demo-chip';
   chip.innerHTML='Demo&nbsp;<a href="?demo=a#home" class="'+(m==='a'?'on':'')+'">A · animals with props</a><a href="?demo=b#home" class="'+(m==='b'?'on':'')+'">B · objects in the world</a><a href="./#home">Off</a>';
-  document.body.appendChild(chip);
+  if(/demo=/.test(location.search))document.body.appendChild(chip);
+  function img(src){var i=document.createElement('img');i.src=src;i.alt='';i.style.position='absolute';i.style.height='auto';layer.appendChild(i);return i;}   // painted version, used when it exists
   function svg(w,h,inner,cls){var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 '+w+' '+h);s.innerHTML=inner;if(cls)s.setAttribute('class',cls);layer.appendChild(s);return s;}
   function place(s,x,y,w,flip){s.style.left=(x-w/2)+'px';s.style.top=(y)+'px';s.style.width=w+'px';s.style.transform=flip?'scaleX(-1)':'';}
 
@@ -68,7 +70,7 @@
         L.cast.forEach(function(a){
           var list=WEAR[a.sp];if(!list)return;
           var o=seen.get(a.body);
-          if(!made.has(a))made.set(a,list.map(function(it){return {it:it,el:svg(it.vb[0],it.vb[1],P[it.p])};}));
+          if(!made.has(a))made.set(a,list.map(function(it){return {it:it,el:PAINT[it.p]?img(PAINT[it.p]):svg(it.vb[0],it.vb[1],P[it.p])};}));
           made.get(a).forEach(function(r){
             if(!o||!(o.alpha>.05)){r.el.style.opacity=0;return;}
             var bb=a.body.bbox;if(!bb)return;var it=r.it,bw=bb[2]-bb[0],bh=bb[3]-bb[1],f=o.face||1,w=Math.max(it.min,bw*it.w);

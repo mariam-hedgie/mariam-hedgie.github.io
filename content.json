@@ -51,11 +51,11 @@
     ],
     [
       "Machine learning",
-      "PyTorch, TensorFlow, scikit-learn, CUDA, CNNs, Transformers, self-supervised learning"
+      "PyTorch, TensorFlow, scikit-learn, CUDA, CNNs, Transformers, Self-supervised learning"
     ],
     [
       "Vision and perception",
-      "Computer vision, OpenCV, segmentation, ZED SDK, visual SLAM, sensor fusion, Kalman filters, signal processing"
+      "Computer vision, OpenCV, Segmentation, ZED SDK, Visual SLAM, Sensor fusion, Kalman filters, Signal processing"
     ],
     [
       "Robotics and simulation",
@@ -63,7 +63,7 @@
     ],
     [
       "Language models",
-      "LLM APIs, retrieval-augmented generation, vision-language models, embeddings, vector databases"
+      "LLM APIs, Retrieval-augmented generation, Vision-language models, Embeddings, Vector databases"
     ],
     [
       "Development",
