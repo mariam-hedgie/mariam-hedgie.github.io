@@ -85,7 +85,7 @@
   Life.prototype.movers=function(self){var n=0;for(var i=0;i<this.cast.length;i++){var c=this.cast[i];if(c!==self&&!c.kind&&c.area&&c.band===self.band&&c.st==='go'&&c.vis>.3)n++;}var y=self.band.y||0;return n+(y<.2?-1:y>.7?0:1);};   // mountains: up to three walk at once
   Life.prototype.spread=function(view){var self=this;this.cast.forEach(function(a){if(!a.kind&&a.area&&!a._placed){a._placed=1;self.drop(a,view,true);a.vis=1;var bk='n'+(a.band.y||0),k=self[bk]=(self[bk]||0)+1;if((a.band.y||0)<.2||k===1){a.st='go';}else{a.st='look';a.t=0;a.wait=Pt.rnd(1.2,3)+k*1.5;}}});};   // on arrival everyone is doing something: the mountain animals all walk, the others look around
   Life.prototype.occluder=function(band,clip,z,soft,mask,dayOnly){this.occ.push({band:band,clip:clip,z:z,soft:soft||.04,mask:mask,dayOnly:dayOnly});};
-  Life.prototype.flyer=function(band,opt){var a={sp:'flyer',band:band,opt:opt,t:Math.random()*opt.period,sp_:{},nzo:[Math.random(),Math.random()],body:new Pt.Body(this.w,this.imgs['owl-flying'],RIGS['owl-flying'])};a.trip={dir:Math.random()<.5?1:-1,v0:Pt.rnd(.08,.3),v1:Pt.rnd(.08,.3),T:Pt.rnd(26,40),gap:Pt.rnd(3,12),wob:Pt.rnd(.6,1.6)};a.t=a.trip.T*Pt.rnd(.3,.5);this.cast.push(a);return a;};
+  Life.prototype.flyer=function(band,opt){var a={sp:'flyer',band:band,opt:opt,t:Math.random()*opt.period,sp_:{},nzo:[Math.random(),Math.random()],body:new Pt.Body(this.w,this.imgs['owl-flying'],RIGS['owl-flying'])};a.trip={dir:Math.random()<.5?1:-1,v0:Pt.rnd(.3,.42),v1:Pt.rnd(.3,.42),T:Pt.rnd(26,40),gap:Pt.rnd(3,12),wob:Pt.rnd(.6,1.6)};a.t=a.trip.T*Pt.rnd(.3,.5);this.cast.push(a);return a;};
   Life.prototype.owl=function(band,perches){var a={sp:'owl',band:band,perches:perches,pi:0,at:perches[0],st:'perch',t:0,wait:rnd(10,16),sp_:{},nzo:[Math.random(),Math.random()],
       body:new Pt.Body(this.w,this.imgs['owl-perched'],RIGS['owl-perched']),fly:new Pt.Body(this.w,this.imgs['owl-flying'],RIGS['owl-flying']),down:new Pt.Body(this.w,this.imgs['owl-downstroke'],RIGS['owl-downstroke']),flare:new Pt.Body(this.w,this.imgs['owl-flare'],RIGS['owl-flare'])};this.cast.push(a);return a;};
   
@@ -101,6 +101,8 @@
   function actorPriority(a){
     return a.sp==='owl'?0:a.kind==='sitter'||a.kind==='thing'?1:a.area?2:a.kind==='flock'?3:a.sp==='flyer'?4:5;
   }
+  // birds plan each crossing below the hero text when it is on screen, so they never fly through the words
+  function skyV(view,r,v){var h=document.querySelector('.view:not([hidden]) .hero .inner');if(h){var q=h.getBoundingClientRect();if(q.bottom>0&&q.top<view.H){var floor=(q.bottom+36-r[1])/r[3];if(v<floor)v=Math.min(.5,floor+Math.random()*.06);}}return v;}
   function shifted(box,x,y){return [box[0]+x,box[1]+y,box[2]+x,box[3]+y];}
   // Rule 1 of the ground: nobody stands on top of anybody. Every grounded body (walkers, sitters on the ground, objects) keeps its box clear of the others,
   // at any depth. A move is refused when it would make the overlap with anyone bigger than it was. Birds, butterflies and branch sitters are exempt.
@@ -298,7 +300,7 @@
   Life.prototype.sitter=function(sp,band,u,v,opt){opt=opt||{};var a={sp:sp,S:SPEC[sp],band:band,u:u,v:v,dir:opt.dir||1,slope:opt.slope||null,lim:opt.lim||[u-.05,u+.05],branch:!!opt.branch,t:0,sp_:{},nzo:[Math.random(),Math.random()],kind:'sitter'};
     a.body=new Pt.Body(this.w,this.imgs[sp],RIGS[sp]);this.cast.push(a);return a;};
   // a small flock of shima enaga: bounding flight (a burst of wingbeats, then wings folded), blending the two wing paintings exactly
-  Life.prototype.flock=function(band,n){var self=this,f={kind:'flock',band:band,birds:[],t:0,trip:null,sp_:{},nzo:[0,0]};for(var i=0;i<n;i++)f.birds.push({up:new Pt.Body(this.w,this.imgs['enaga-up'],RIGS['enaga-up']),dn:new Pt.Body(this.w,this.imgs['enaga-down'],RIGS['enaga-down']),ox:-i*Pt.rnd(.03,.05),oy:Pt.rnd(-.04,.04),ph:Math.random(),vis:1,nzo:[Math.random(),Math.random()]});f.trip={dir:Math.random()<.5?1:-1,v0:Pt.rnd(.1,.28),v1:Pt.rnd(.1,.28),T:Pt.rnd(24,34),gap:Pt.rnd(3,10)};f.t=f.trip.T*Pt.rnd(.3,.5);this.cast.push(f);return f;};
+  Life.prototype.flock=function(band,n){var self=this,f={kind:'flock',band:band,birds:[],t:0,trip:null,sp_:{},nzo:[0,0]};for(var i=0;i<n;i++)f.birds.push({up:new Pt.Body(this.w,this.imgs['enaga-up'],RIGS['enaga-up']),dn:new Pt.Body(this.w,this.imgs['enaga-down'],RIGS['enaga-down']),ox:-i*Pt.rnd(.03,.05),oy:Pt.rnd(-.04,.04),ph:Math.random(),vis:1,nzo:[Math.random(),Math.random()]});f.trip={dir:Math.random()<.5?1:-1,v0:Pt.rnd(.3,.42),v1:Pt.rnd(.3,.42),T:Pt.rnd(24,34),gap:Pt.rnd(3,10)};f.t=f.trip.T*Pt.rnd(.3,.5);this.cast.push(f);return f;};
   function blendPoses(world,poses,opacity){
     var visible=poses.filter(function(p){return p.o.alpha>.002;});
     if(!visible.length)return;
@@ -316,9 +318,10 @@
     var r=view.rect(f.band),Wp=r[2],self=this;f.t+=dt;
     if(f.t>f.trip.T){
       if(f.t<f.trip.T+f.trip.gap)return;
-      f.trip={dir:Math.random()<.5?1:-1,v0:Pt.rnd(.1,.28),v1:Pt.rnd(.1,.28),T:Pt.rnd(24,34),gap:Pt.rnd(3,10)};
+      f.trip={dir:Math.random()<.5?1:-1,v0:skyV(view,r,Pt.rnd(.1,.36)),v1:skyV(view,r,Pt.rnd(.1,.36)),T:Pt.rnd(24,34),gap:Pt.rnd(3,10)};
       f.t=0;
     }
+    if(!f.trip.sky){f.trip.sky=1;f.trip.v0=skyV(view,r,f.trip.v0);f.trip.v1=skyV(view,r,f.trip.v1);}
     var tr=f.trip,k=f.t/tr.T;
     f.birds.forEach(function(b,i){
       if(!b.fo){
@@ -541,7 +544,8 @@
 
   // a bird in the mountain sky: it crosses at a random height and direction, at its own pace, and is gone for a while between visits
   Life.prototype.doFlyer=function(a,dt,view){var o=a.opt,r=view.rect(a.band),Wp=r[2];a.t+=dt;
-    if(!a.trip||a.t>a.trip.T){if(!a.trip||a.t>a.trip.T+a.trip.gap){var dir=Math.random()<.5?1:-1;a.trip={dir:dir,v0:Pt.rnd(.08,.3),v1:Pt.rnd(.08,.3),T:Pt.rnd(26,40),gap:Pt.rnd(3,12),wob:Pt.rnd(.6,1.6)};a.t=0;}else return;}
+    if(!a.trip||a.t>a.trip.T){if(!a.trip||a.t>a.trip.T+a.trip.gap){var dir=Math.random()<.5?1:-1;a.trip={dir:dir,v0:skyV(view,r,Pt.rnd(.1,.36)),v1:skyV(view,r,Pt.rnd(.1,.36)),T:Pt.rnd(26,40),gap:Pt.rnd(3,12),wob:Pt.rnd(.6,1.6)};a.t=0;}else return;}
+    if(!a.trip.sky){a.trip.sky=1;a.trip.v0=skyV(view,r,a.trip.v0);a.trip.v1=skyV(view,r,a.trip.v1);}
     var tr=a.trip,k=a.t/tr.T,uu=tr.dir>0?mx(-.08,1.08,k):mx(1.08,-.08,k),vv=mx(tr.v0,tr.v1,sstep(0,1,k))+S(k*TAU*tr.wob)*.025;
     var x=r[0]+uu*Wp,y=r[1]+vv*r[3];if(y<-200||y>view.H+200)return;
     var beat=(a.t%5)<1.6;a.bw=dmp(a.bw||0,beat?1:0,6,dt);var flap=mx(-.25+S(a.t*1.1)*.08,S(a.t*TAU*1.7),a.bw),fw=a.body;fw.pose={wingN:{rot:-18*flap},wingF:{rot:-14*flap},head:{rot:S(a.t*.9)*3},tail:{rot:3*flap}};
