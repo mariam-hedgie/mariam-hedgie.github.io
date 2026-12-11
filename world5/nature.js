@@ -20,6 +20,7 @@
     balloons:{band:.35,fx:.885,fy:.47,w:.034,bob:1}                       // tied to a branch on the right-hand tree
   };
   if(innerWidth<innerHeight*.9){SPOT['rover-mini'].fx=[.37,.63];SPOT['robot-arm'].fx=.4;SPOT['robot-arm'].fy=.82;SPOT['signal-flower'].fx=.448;SPOT['signal-flower'].fy=.825;SPOT.droid.fx=[.3,.62];}   // portrait screens show only the middle third of the painting: bring these pieces into it
+  else if(innerWidth<1400){SPOT['robot-arm'].fx=.125;SPOT['signal-flower'].fx=.17;}   // laptops: the Home cards start a little further left, so the arm and its flower step left to stay in the open
   var css=document.createElement('style');css.textContent=
     '#ambient{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}';
   document.head.appendChild(css);
@@ -38,7 +39,7 @@
       var want=0,lo=s.fx[0],hi=s.fx[1],px=r[0]+r[2]*a.u,py=r[1]+r[3]*groundAt(s,a.u),seen=px>-w&&px<view.W+w&&py>-w&&py<view.H+w;
       if(m.wait>0)m.wait-=dt;
       else if(Math.abs(m.face-m.dir)>.04)want=0;                                                   // still turning round
-      else{want=s.speed*(1+.45*Math.sin(T/2.3+a.nzo[0]*6));                                         // a gentle, uneven cruising pace
+      else{want=s.speed*(1+.45*Math.sin(T/2.3+a.nzo[0]*6))*(window.__life.underCard&&window.__life.underCard(view,px,py-w*.3)?2.5:1);   // quicker while behind a card, so it is mostly seen in the open                                         // a gentle, uneven cruising pace
         if(!s.wrap){var left=m.dir>0?hi-a.u:a.u-lo;want*=Math.max(.18,Math.min(1,left/.02));}   // ease off into the end of the track
         var ahead=a.u+m.dir*Math.max(.006,m.vel*.9),nx=r[0]+r[2]*ahead,ny=r[1]+r[3]*groundAt(s,ahead),h=w*a.body.ar,box=[nx-w*.5,ny-h,nx+w*.5,ny],b=a.aloft||m.ghost>0?null:hits(box,others(window.__life,a),6);if(m.ghost>0)m.ghost-=dt;
         if(b&&((b[0]+b[2])/2-nx)*m.dir>0){want=0;m.blocked=(m.blocked||0)+dt;                        // someone ahead: brake and wait behind them

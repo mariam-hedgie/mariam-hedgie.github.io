@@ -274,7 +274,7 @@ rep['%%KOALA%%'] = WMAP['koala']
 rep['%%BIRD%%'] = WMAP['enaga-perched']
 for _k in ('mouse-books', 'mouse-books-blink', 'hedgehog-cap', 'fox-lookup', 'owl-glasses'): rep[f'%%PM:{_k}%%'] = WMAP[_k]
 rep['%%BFLY%%'] = f'<img class="p-wingL" src="{WMAP["butterfly-open"]}" alt="" loading="eager" decoding="async">'
-NATURE_FILES = ('rover-mini', 'robodog', 'droid', 'drone', 'signal-flower', 'robot-arm')   # the balloon bunch was dropped: its neuron balloon read as a germ   # painted pieces that live in the landscape
+NATURE_FILES = ('rover-mini', 'robodog', 'drone', 'signal-flower', 'robot-arm')   # the balloon bunch was dropped: its neuron balloon read as a germ; the ball droid was dropped: it looked too much like a famous film robot   # painted pieces that live in the landscape
 NATURE = {k: f'nature/{k}.webp' for k in NATURE_FILES if (W5 / 'art' / 'nature' / f'{k}.webp').is_file()}
 PROP_FILES = {'helmet': 'antenna-helmet', 'glasses': 'glasses', 'laptop': 'laptop', 'hardhat': 'hardhat', 'coffee': 'coffee'}   # painted props for the hero animals
 PROPS = {k: f'props/{v}.png' for k, v in PROP_FILES.items() if (W5 / 'art' / 'props' / f'{v}.png').is_file()}

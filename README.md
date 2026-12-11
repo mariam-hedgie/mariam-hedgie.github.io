@@ -10,7 +10,7 @@ I'm always glad to hear about internships, research positions and collaborations
 
 - Website: [mariam-hedgie.github.io](https://mariam-hedgie.github.io)
 - Email: [mhusai10@jh.edu](mailto:mhusai10@jh.edu)
-- LinkedIn: [linkedin.com/in/mariam-husain-jhu](https://www.linkedin.com/in/mariam-husain-jhu)
+- LinkedIn: [LinkedIn profile](https://www.linkedin.com/in/mariam-husain-jhu)
 - GitHub: [@mariam-hedgie](https://github.com/mariam-hedgie)
 
 This repository is the source of my website. Notes on how it is built are in [AGENTS.md](AGENTS.md).

@@ -85,6 +85,8 @@
     if(!best)return false;a.u=best[0];a.v=a.tv=best[1];a.dir=a.oneWay||(Math.random()<.5?1:-1);a.vis=1;
     if(Math.random()<.45){a.st='rest';a.t=0;a.wait=Pt.rnd(2,7);a.act=Math.random()<.5?'sniff':'rest';}return true;};
   // how many other ground animals are walking right now in its scene (calm: one at a time in the mountains and forest, two in the meadow)
+  // Under a glass card? Only counts when the card leaves open painting beside it (wide screens); on phones the cards fill the width and nothing changes.
+  Life.prototype.underCard=function(view,x,y){var B=view.boxes||[];for(var i=0;i<B.length;i++){var q=B[i].rect;if(q.width<view.W*.86&&x>q.left+6&&x<q.right-6&&y>q.top+6&&y<q.bottom-6)return true;}return false;};
   Life.prototype.movers=function(self){var n=0;for(var i=0;i<this.cast.length;i++){var c=this.cast[i];if(c!==self&&!c.kind&&c.area&&c.band===self.band&&c.st==='go'&&c.vis>.3)n++;}var y=self.band.y||0;return n+(y<.2?-1:y>.7?0:1);};   // mountains: up to three walk at once
   Life.prototype.spread=function(view){var self=this;this.cast.forEach(function(a){if(!a.kind&&a.area&&!a._placed){a._placed=1;self.drop(a,view,true);a.vis=1;var bk='n'+(a.band.y||0),k=self[bk]=(self[bk]||0)+1;if((a.band.y||0)<.2||k===1){a.st='go';}else{a.st='look';a.t=0;a.wait=Pt.rnd(1.2,3)+k*1.5;}}});};   // on arrival everyone is doing something: the mountain animals all walk, the others look around
   Life.prototype.occluder=function(band,clip,z,soft,mask,dayOnly){this.occ.push({band:band,clip:clip,z:z,soft:soft||.04,mask:mask,dayOnly:dayOnly});};
@@ -406,27 +408,31 @@
     var u00=a.u,v00=a.v;   // where it stood at the start of this frame
     var v=a.v,u=a.u;if(a.slope)v=a.slope(u);a.mist=a.slope?sstep(.67,.76,v):0;
     var gx=r[0]+u*Wp,gy=r[1]+v*r[3];var dz=clamp((v-a.depth[0])/Math.max(.01,a.depth[1]-a.depth[0]),0,1),w=Wp/(r[4]||1)*a.S.size*mx(.75,1.12,dz),body=a.body,hb=w*body.ar;
-    var hx=gx+a.dir*w*.35,hy=gy-hb*.6,dx=P.x-hx,dy=P.y-hy,d=Math.hypot(dx,dy),ahead=dx*a.dir>0,near=w*.8+120,far=Math.max(420,view.W*.38),onscreen=gy>-200&&gy<view.H+250;
+    var hid=a.st!=='away'&&this.underCard(view,gx,gy-hb*.5),hx=gx+a.dir*w*.35,hy=gy-hb*.6,dx=P.x-hx,dy=P.y-hy,d=Math.hypot(dx,dy),ahead=dx*a.dir>0,near=w*.8+120,far=Math.max(420,view.W*.38),onscreen=gy>-200&&gy<view.H+250;
     // ---- decide, gently
     if(!this.frozen&&(a.st==='go'||a.st==='rest'||a.st==='look')){
       if(live&&d<near&&!(a.cool>0)){a.st=ahead?'shy':'go';if(!ahead)a.hurry=1.25;a.t=0;a.cool=5;}
       else if(a.st==='go'&&a.pois&&!a.visit&&!a.skipPoi){
-        var ahead=a.pois.filter(q=>(q.u-a.u)*a.dir>.035&&(q.u-a.u)*a.dir<.45&&q!==a.lastDest&&!q.taken);
+        var self_=this,ahead=a.pois.filter(q=>(q.u-a.u)*a.dir>.035&&(q.u-a.u)*a.dir<.45&&q!==a.lastDest&&!q.taken&&!self_.underCard(view,r[0]+q.u*Wp,r[1]+(a.slope?a.slope(q.u):q.v)*r[3]-hb*.5));   // never picks a resting spot hidden behind a card
         if(ahead.length){
           var destination=ahead.reduce((p,q)=>Math.abs(p.u-a.u)<Math.abs(q.u-a.u)?p:q);
           a.visit={stage:'approach',point:destination};destination.taken=a;
           a.tv=clamp(destination.v,ar[2],ar[3]);
         }else a.skipPoi=true;
       }
-      else if(a.st==='go'&&!a.visit&&a.t>a.bout){a.st='rest';a.t=0;a.wait=Pt.rnd(5,11);}
-      else if(a.st==='go'&&live&&ahead&&d<far&&Math.random()<dt*.12){a.st='look';a.t=0;a.wait=Pt.rnd(2,3.5);}
-      else if(a.st==='go'&&kick>.5&&Math.random()<dt*2){a.st='look';a.t=0;a.wait=Pt.rnd(1,1.8);a.up=true;}
-      else if((a.st==='rest'||a.st==='look')&&a.t>a.wait&&this.movers(a)>=2){a.wait=a.t+Pt.rnd(2,4);}
+      else if(a.st==='go'&&!a.visit&&a.t>a.bout&&!hid){a.st='rest';a.t=0;a.wait=Pt.rnd(5,11);}
+      else if(a.st==='go'&&!hid&&live&&ahead&&d<far&&Math.random()<dt*.12){a.st='look';a.t=0;a.wait=Pt.rnd(2,3.5);}
+      else if(a.st==='go'&&!hid&&kick>.5&&Math.random()<dt*2){a.st='look';a.t=0;a.wait=Pt.rnd(1,1.8);a.up=true;}
+      else if((a.st==='rest'||a.st==='look')&&hid&&!a.visit&&a.wait>a.t+1.5){a.wait=a.t+1.5;}   // scrolled behind a card while resting: moves on soon
+      else if((a.st==='rest'||a.st==='look')&&a.t>a.wait&&this.movers(a)>=2&&!hid){a.wait=a.t+Pt.rnd(2,4);}
       else if((a.st==='rest'||a.st==='look')&&a.t>a.wait){a.st='go';a.t=0;a.up=false;a.bout=Pt.rnd(3,8);a.tv=Pt.rnd(ar[2],ar[3]);a.skipPoi=false;}}
     if(!this.frozen&&a.st==='shy'&&(!live||d>near*1.5)&&a.t>1.2){if(this.movers(a)>=2){a.st='rest';a.t=0;a.wait=Pt.rnd(2,4);}else{a.st='go';a.t=0;a.bout=Pt.rnd(2,5);}}
     if(a.st!=='shy')a.cool=(a.cool||0)-dt;
     a.hurry=dmp(a.hurry||1,1,.6,dt);
-    var visit=a.visit,moving=a.st==='go',tgt=moving&&!a.yielding?a.S.speed*a.hurry*.8:0;
+    var visit=a.visit,moving=a.st==='go',tgt=moving&&!a.yielding?a.S.speed*a.hurry*.8*(hid?1.6:1):0;   // a little quicker while behind a card
+    if(visit){
+      if(!this.frozen&&visit.stage==='approach'&&this.underCard(view,r[0]+visit.point.u*Wp,r[1]+(a.slope?a.slope(visit.point.u):visit.point.v)*r[3]-hb*.5)){visit.point.taken=null;a.lastDest=visit.point;a.visit=visit=null;}   // its spot scrolled behind a card: it gives that spot up
+    }
     if(visit){
       var distance=(visit.point.u-a.u)*a.dir;
       if(!this.frozen&&visit.stage==='approach'&&distance<Math.max(.025,a.S.speed))visit.stage='brake';
@@ -437,6 +443,7 @@
       if(visit.stage==='plant'||visit.stage==='act'||visit.stage==='depart'){
         visit.t+=dt;tgt=0;
         if(visit.stage==='plant'&&visit.t>.32&&!a.hopping){visit.stage='act';visit.t=0;a.act=visit.point.act||'sniff';visit.wait=rnd(2.5,5);}
+        if(!this.frozen&&visit.stage==='act'&&hid&&visit.wait>visit.t+1.5)visit.wait=visit.t+1.5;
         if(visit.stage==='act'&&visit.t>visit.wait){visit.stage='depart';visit.t=0;}
         if(visit.stage==='depart'&&visit.t>.28){
           visit.point.taken=null;a.lastDest=visit.point;a.visit=null;if(this.movers(a)>=2){a.st='rest';a.t=0;a.wait=rnd(3,6);a.act='rest';}else{a.st='go';a.t=0;a.bout=rnd(3,8);}

@@ -111,14 +111,15 @@
     Promise.all(P2.map(load)).then(function(){bands.forest.sway=world.tex(imgs['sway-forest']);bands.meadow.sway=world.tex(imgs['sway-meadow']);
     var mk={meadow:world.tex(imgs['mask-meadow']),forest:world.tex(imgs['mask-forest'])};
     life.owl(F,[[.09,.532],[.70,.605],[.745,.567]]);
-    life.sitter('koala',F,.17,.545,{branch:true,dir:1});life.sitter('enaga-perched',F,.13,.36,{branch:true,dir:1});life.sitter('enaga-perched',F,.665,.405,{branch:true,dir:-1});life.sitter('otter',F,.81,.635,{branch:true,dir:-1});life.sitter('enaga-perched',F,.42,.33,{branch:true,dir:1});life.sitter('enaga-perched',F,.88,.47,{branch:true,dir:-1});
+    life.sitter('koala',F,.17,.545,{branch:true,dir:1});life.sitter('enaga-perched',F,.13,.36,{branch:true,dir:1});var wideS=innerWidth>=innerHeight*.9;   // wide screens: the Home cards cover the middle of the painting, so the middle birds perch in the trees at the sides instead
+    life.sitter('enaga-perched',F,wideS?.935:.665,wideS?.42:.405,{branch:true,dir:-1});life.sitter('otter',F,wideS&&innerWidth<1180?.955:.81,wideS&&innerWidth<1180?.6:.635,{branch:true,dir:-1});life.sitter('enaga-perched',F,wideS?.055:.42,wideS?.31:.33,{branch:true,dir:1});life.sitter('enaga-perched',F,.88,.47,{branch:true,dir:-1});
     var fpois=[{u:.13,v:.78},{u:.3,v:.8},{u:.45,v:.77},{u:.62,v:.8},{u:.76,v:.77},{u:.9,v:.8}];
     life.add('fox',F,[.02,.98,.76,.86],{depth:[.72,.9],pois:fpois,u:.2,rest:true});life.add('redpanda',F,[.02,.98,.74,.84],{depth:[.72,.9],pois:fpois,u:.82});
     life.occluder(F,[.703,.5,.757,.748],.749,.012,mk.forest);
     var mpois=[{u:.27,v:.6},{u:.4,v:.66},{u:.5,v:.5},{u:.6,v:.62},{u:.78,v:.52},{u:.9,v:.58}];
     life.add('bunny',D,[.02,.98,.46,.64],{depth:[.42,.75],pois:mpois,u:.3,rest:true});life.add('pom',D,[.02,.98,.44,.6],{depth:[.42,.75],pois:mpois});
     life.add('persian',D,[.02,.98,.5,.64],{depth:[.42,.75],pois:mpois,u:.85,rest:true});
-    life.add('alpaca',D,[.02,.98,.42,.46],{depth:[.42,.75],u:.2,pois:[{u:.3,v:.44,act:'rest'},{u:.7,v:.45,act:'rest'}]});
+    life.add('alpaca',D,[.02,.98,.42,.46],{depth:[.42,.75],u:.2,pois:innerWidth>=innerHeight*.9?[]:[{u:.3,v:.44,act:'rest'},{u:.7,v:.45,act:'rest'}]});   // wide screens: its two spots sit under the Home cards, so it only rests where it can be seen
     // pony and elephant: stay where the cards don't cover them. Wide screens: the pony keeps to the open margin left of the Home cards, the elephant to the right.
     // Phones, tablets and any screen without room beside the cards: the open strip just above the footer (clear of the robot arm).
     var PE={pony:{size:.066,side:{area:[.02,.98,.44,.5],v:[.47,.48]},strip:{u:[.58,.61],u0:.6}},elephant:{size:.088,side:{area:[.02,.98,.43,.47],v:[.45,.46]},strip:{u:[.5,.54],u0:.51}}};
@@ -137,7 +138,7 @@
         a.peMode=mode;});}
     fitPE();addEventListener('resize',fitPE);addEventListener('mh-view',function(){setTimeout(fitPE,60);});
     life.add('bunny',F,[.02,.98,.78,.88],{depth:[.72,.9],pois:fpois,u:.55});
-    life.sitter('bunny2',D,.3,.57,{dir:1,lim:[.22,.4]});
+    life.sitter('bunny2',D,(innerWidth>=innerHeight*.9)?.92:.3,(innerWidth>=innerHeight*.9)?.735:.57,{dir:-1,lim:(innerWidth>=innerHeight*.9)?[.9,.95]:[.22,.4]});   // wide screens: in the lavender right of the Home cards, in front of the walkers' path so it never blocks them
     life.add('hedgehog',D,[.02,.98,.56,.66],{depth:[.42,.66],pois:[{u:.35,v:.62},{u:.5,v:.64},{u:.66,v:.6}]});
     life.occluder(D,[-.01,.585,.3,1.01],.665,.05,mk.meadow,true);life.occluder(D,[.56,.63,1.01,1.01],.69,.05,mk.meadow,true);
     life.butterflies(D,[[.12,.6],[.2,.64],[.08,.66],[.3,.58],[.45,.62],[.62,.62],[.75,.64],[.88,.6],[.85,.42],[.92,.3],[.18,.48]],4);life.butterflies(F,[[.1,.86],[.3,.88],[.48,.85],[.62,.87],[.85,.86],[.72,.8]],4);

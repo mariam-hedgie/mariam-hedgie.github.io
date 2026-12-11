@@ -6,7 +6,6 @@
     "LINKEDIN": "LinkedIn profile URL.",
     "GITHUB": "GitHub profile URL.",
     "CONTACT_API": "Keep empty for the static mailto letter.",
-    "OLD_CONTACT_API": "Historical endpoint. The build does not use it.",
     "HELLO": "Opening words before Mariam in the home heading.",
     "LEDE_MAIN": "Main introductory sentence.",
     "LEDE_SUB": "Short education introduction kept for reference.",
@@ -29,13 +28,12 @@
     "ROLE_DETAILS": "Details shown when a role is clicked, keyed by the exact role name in LABS or MORE: t title, p context, d what you did, r result (leave empty if none), l public links.",
     "INTERESTS": "Research interests shown on About, in order."
   },
-  "SITE_URL": "",
+  "SITE_URL": "https://mariam-hedgie.github.io/",
   "EMAIL": "mhusai10@jh.edu",
   "PHONE": "",
   "LINKEDIN": "https://www.linkedin.com/in/mariam-husain-jhu",
   "GITHUB": "https://github.com/mariam-hedgie",
   "CONTACT_API": "",
-  "OLD_CONTACT_API": "https://mariam-portfolio-api.onrender.com/api/contact",
   "HELLO": "Hi, I’m",
   "LEDE_MAIN": "I work on computer vision and machine learning for surgical robotics and neuroengineering.",
   "LEDE_SUB": "BME and CS at Johns Hopkins, with a Robotics minor.",
@@ -239,7 +237,7 @@
       "l": [
         [
           "GitHub",
-          "https://github.com/mariam-hedgie/computer-assisted-surgery",
+          "https://github.com/mariam-hedgie/SAINTSight-TwinCorrection",
           "github-logo"
         ]
       ]
@@ -324,7 +322,7 @@
       "t": "Speech-to-Game Generation on an Arcade Cabinet",
       "p": "Making a game takes days, even for a small idea.",
       "d": "A team of four built an arcade cabinet that turns a spoken idea into a playable game in seconds.",
-      "r": "Best Use of Snowflake API (MLH) and 2nd runner-up for SpacetimeDB, HopHacks 2026.",
+      "r": "Best Use of Snowflake API (MLH) and 2nd runner-up for SpacetimeDB, HopHacks Fall 2026.",
       "l": [
         [
           "Demo",
@@ -581,7 +579,7 @@
       "l": [
         [
           "GitHub",
-          "https://github.com/mariam-hedgie/computer-assisted-surgery",
+          "https://github.com/mariam-hedgie/SAINTSight-TwinCorrection",
           "github-logo"
         ]
       ],
@@ -640,11 +638,6 @@
           "article"
         ],
         [
-          "Code",
-          "https://github.com/mariam-hedgie/radiology-ai-pipelines",
-          "github-logo"
-        ],
-        [
           "Pipelines",
           "https://github.com/mariam-hedgie/radiology-ai-pipelines",
           "github-logo"
@@ -692,7 +685,7 @@
       "t": "Teaching Assistant, Biomedical Data Science",
       "p": "Students in Biomedical Data Science learn to analyze biomedical data with code and statistics.",
       "d": "I lead the course's discussion sections, where students work through analysis problems in code, and I grade assignments.",
-      "r": "Teaching assistant this semester, after taking the course.",
+      "r": "Teaching assistant in Fall 2026, after taking the course.",
       "l": []
     },
     "PILOT, Introductory Python": {
