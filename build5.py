@@ -274,9 +274,9 @@ rep['%%KOALA%%'] = WMAP['koala']
 rep['%%BIRD%%'] = WMAP['enaga-perched']
 for _k in ('mouse-books', 'mouse-books-blink', 'hedgehog-cap', 'fox-lookup', 'owl-glasses'): rep[f'%%PM:{_k}%%'] = WMAP[_k]
 rep['%%BFLY%%'] = f'<img class="p-wingL" src="{WMAP["butterfly-open"]}" alt="" loading="eager" decoding="async">'
-NATURE_FILES = ('rover-mini', 'robodog', 'droid', 'drone', 'signal-flower', 'robot-arm', 'balloons')   # painted pieces that live in the landscape
+NATURE_FILES = ('rover-mini', 'robodog', 'droid', 'drone', 'signal-flower', 'robot-arm')   # the balloon bunch was dropped: its neuron balloon read as a germ   # painted pieces that live in the landscape
 NATURE = {k: f'nature/{k}.webp' for k in NATURE_FILES if (W5 / 'art' / 'nature' / f'{k}.webp').is_file()}
-PROP_FILES = {'helmet': 'antenna-helmet', 'glasses': 'glasses', 'laptop': 'laptop', 'hardhat': 'hardhat', 'neuron': 'neuron-balloon', 'coffee': 'coffee'}   # painted props for the hero animals
+PROP_FILES = {'helmet': 'antenna-helmet', 'glasses': 'glasses', 'laptop': 'laptop', 'hardhat': 'hardhat', 'coffee': 'coffee'}   # painted props for the hero animals
 PROPS = {k: f'props/{v}.png' for k, v in PROP_FILES.items() if (W5 / 'art' / 'props' / f'{v}.png').is_file()}
 page = (page.replace('%%W_WORLD%%', (W5 / 'world11.js').read_text()).replace('%%W_LIFE%%', (W5 / 'life11.js').read_text())
             .replace('%%W_GLOW%%', (W5 / 'glow11.js').read_text()).replace('%%W_FRONT%%', (W5 / 'front.js').read_text()).replace('%%W_DEMO%%', 'window.__PROPS=' + json.dumps(PROPS) + ';' + (W5 / 'demo-props.js').read_text()).replace('%%W_NATURE%%', 'window.__NATURE=' + json.dumps(NATURE) + ';' + (W5 / 'nature.js').read_text()).replace('%%W_SITE%%', (W5 / 'site.js').read_text().replace('%%WORLD_ASSETS%%', json.dumps(WMAP))))

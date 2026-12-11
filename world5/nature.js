@@ -11,38 +11,54 @@
   /* ---------- painted pieces ---------- */
   // band: 0 = mountains, .35 = forest. fx/fy = ground point as a fraction of the band; w = width as a fraction of the (unscaled) band width
   var SPOT={
-    'rover-mini':{band:0,fx:[-.06,1.1],fy:.65,w:.056,speed:.0032,ridge:'front',wrap:1},   // drives the whole crest (the line the snow leopards walk), one way like them: out at one edge, back in at the other
-    robodog:{band:0,fx:[-.06,1.1],fy:.65,w:.04,speed:.0032,ridge:'front',wrap:1,trot:1},   // a little robot dog walks the crest with the rover, at the same pace
-    drone:{band:.72,fx:[.08,.92],fy:.34,w:.065,speed:.0022,bob:1},        // hovers and drifts slowly over the meadow
+    'rover-mini':{band:0,fx:[.3,.7],fy:.65,w:.056,speed:.0032,ridge:'front',patrol:1},   // drives the whole crest (the line the snow leopards walk), one way like them: out at one edge, back in at the other
+    robodog:{band:0,fx:[-.06,1.1],fy:.65,w:.04,speed:.0032,ridge:'front',wrap:1,trot:1,lane:.005},   /* walks a lane just in front of the rover's, so the two can pass */   // a little robot dog walks the crest with the rover, at the same pace
+    drone:{band:.72,fx:[.08,.92],fy:.34,w:.065,speed:.0022,bob:1,patrol:1},        // hovers and drifts slowly over the meadow
     'robot-arm':{band:.72,fx:.14,fy:.56,w:.07,sway:.5},                  // stands at the left edge of the meadow, clear of the text, watering the signal flower beside it
     droid:{band:.35,fx:[-.06,.15],fy:.86,w:.04,speed:.0034},            // rolls through the clearing
     'signal-flower':{band:.72,fx:.19,fy:.565,w:.042,sway:1},           // grows in the meadow under the robot arm's watering can (it was hidden behind the front bushes)
     balloons:{band:.35,fx:.885,fy:.47,w:.034,bob:1}                       // tied to a branch on the right-hand tree
   };
-  if(innerWidth<innerHeight*.9){SPOT['robot-arm'].fx=.4;SPOT['robot-arm'].fy=.82;SPOT['signal-flower'].fx=.448;SPOT['signal-flower'].fy=.825;SPOT.droid.fx=[.3,.62];}   // portrait screens show only the middle third of the painting: bring these pieces into it
+  if(innerWidth<innerHeight*.9){SPOT['rover-mini'].fx=[.37,.63];SPOT['robot-arm'].fx=.4;SPOT['robot-arm'].fy=.82;SPOT['signal-flower'].fx=.448;SPOT['signal-flower'].fy=.825;SPOT.droid.fx=[.3,.62];}   // portrait screens show only the middle third of the painting: bring these pieces into it
   var css=document.createElement('style');css.textContent=
     '#ambient{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}';
   document.head.appendChild(css);
 
   // Each piece is painted by the same engine as the animals (window.__life): same light, haze, night colour, fade behind text,
   // depth order and masks. It joins the cast as kind 'thing', so animals treat it as solid and give way to it.
-  function groundAt(s,u){var g=s.ground||(s.ridge&&window.__ridges&&__ridges[s.ridge]);if(!g)return s.fy;if(u<=g[0][0])return g[0][1];for(var i=1;i<g.length;i++)if(u<=g[i][0]){var a=g[i-1],b=g[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}return g[g.length-1][1];}
+  function groundAt(s,u){return gat(s,u)+(s.lane||0);}
+  function gat(s,u){var g=s.ground||(s.ridge&&window.__ridges&&__ridges[s.ridge]);if(!g)return s.fy;if(u<=g[0][0])return g[0][1];for(var i=1;i<g.length;i++)if(u<=g[i][0]){var a=g[i-1],b=g[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}return g[g.length-1][1];}
   function hits(box,list,pad){for(var i=0;i<list.length;i++){var b=list[i];if(box[0]-pad<b[2]&&box[2]+pad>b[0]&&box[1]-pad<b[3]&&box[3]+pad>b[1])return b;}return null;}
-  function others(L,self){var out=[];L.cast.forEach(function(c){if(c===self||!c.body||!c.body.bbox||c.st==='away'||c.aloft||c.branch)return;if(!(c.area||c.kind==='sitter'||c.kind==='thing'))return;if(c.band!==self.band)return;if(c.kind==='sitter'&&self.v!=null&&Math.abs(c.v-self.v)>.006)return;   /* sitters just off the path: pass behind them */out.push(c.body.bbox);});return out;}
-  function step(a,dt,view){var s=a.s,r=view.rect(a.band),kk=r[4]||1,w=r[2]/kk*s.w,T=performance.now()/1000;
-    if(a.mv&&dt>0&&!window.__life.frozen){var m=a.mv;
+  function others(L,self){var out=[];L.cast.forEach(function(c){if(c===self||!c.body||!c.body.bbox||c.st==='away'||c.aloft||c.branch)return;if(!(c.area||c.kind==='sitter'||c.kind==='thing'))return;if(c.band!==self.band)return;if((c.kind==='sitter'||c.kind==='thing')&&self.v!=null&&c.v!=null&&Math.abs(c.v-self.v)>.003)return;   /* sitters just off the path: pass behind them */out.push(c.body.bbox);});return out;}
+  function step(a,dt,view){var Pt=window.Painted,s=a.s,r=view.rect(a.band),kk=r[4]||1,w=r[2]/kk*s.w,T=performance.now()/1000,live=dt>0&&!window.__life.frozen,m=a.mv;
+    /* Motion with a little physics: each mover eases its speed up and down (no instant starts or stops), brakes for anyone ahead,
+       slows into the end of a patrol and turns round in place, leans a touch as it speeds up, and its tilt follows the ground through a spring. */
+    var accel=0;
+    if(m&&live){if(m.vel==null){m.vel=0;m.face=m.dir;m.gait=0;}
+      var want=0,lo=s.fx[0],hi=s.fx[1],px=r[0]+r[2]*a.u,py=r[1]+r[3]*groundAt(s,a.u),seen=px>-w&&px<view.W+w&&py>-w&&py<view.H+w;
       if(m.wait>0)m.wait-=dt;
-      else{var nu=a.u+m.dir*s.speed*dt*(1+.6*Math.sin(T/2.3));                  // a gentle, uneven pace
-        var px=r[0]+r[2]*a.u,py=r[1]+r[3]*groundAt(s,a.u),seen=px>-w&&px<view.W+w&&py>-w&&py<view.H+w;   // never turns round where you can see it
-        if(nu<s.fx[0]||nu>s.fx[1]){if(s.wrap)a.u=m.dir>0?s.fx[0]:s.fx[1];else if(!seen)m.dir=-m.dir;else m.wait=1.5+Math.random()*2;}  // track end: wrap round off screen, or wait there until nobody is looking
-        else{var nx=r[0]+r[2]*nu,ny=r[1]+r[3]*groundAt(s,nu),h=w*a.body.ar,box=[nx-w*.5,ny-h,nx+w*.5,ny],b=a.aloft?null:hits(box,others(window.__life,a),6);
-          if(b&&((b[0]+b[2])/2-nx)*m.dir>0){if(!seen)m.dir=-m.dir;m.wait=.8+Math.random()*1.4;}   // someone ahead: wait behind them
-          else a.u=nu;}}}
-    a.v=groundAt(s,a.u);var x=r[0]+r[2]*a.u,y=r[1]+r[3]*a.v,face=a.mv?a.mv.dir:(s.face||1),pitch=0;
-    if(s.ground||s.ridge){var d=.01,sl=(groundAt(s,a.u+d)-groundAt(s,a.u-d))*r[3]/(2*d*r[2]);pitch=Math.atan(sl)*57.3*face;}   // wheels follow the surface
+      else if(Math.abs(m.face-m.dir)>.04)want=0;                                                   // still turning round
+      else{want=s.speed*(1+.45*Math.sin(T/2.3+a.nzo[0]*6));                                         // a gentle, uneven cruising pace
+        if(!s.wrap){var left=m.dir>0?hi-a.u:a.u-lo;want*=Math.max(.18,Math.min(1,left/.02));}   // ease off into the end of the track
+        var ahead=a.u+m.dir*Math.max(.006,m.vel*.9),nx=r[0]+r[2]*ahead,ny=r[1]+r[3]*groundAt(s,ahead),h=w*a.body.ar,box=[nx-w*.5,ny-h,nx+w*.5,ny],b=a.aloft||m.ghost>0?null:hits(box,others(window.__life,a),6);if(m.ghost>0)m.ghost-=dt;
+        if(b&&((b[0]+b[2])/2-nx)*m.dir>0){want=0;m.blocked=(m.blocked||0)+dt;                        // someone ahead: brake and wait behind them
+          if(m.blocked>2.6&&(s.patrol||!seen)&&!s.wrap){m.dir=-m.dir;m.blocked=0;m.wait=.5;}
+          else if(m.blocked>4&&s.wrap){m.ghost=2.5;m.blocked=0;}}   // held up too long on a one-way path: step round them      // a patrol that stays blocked turns back
+        else m.blocked=0;}
+      var v0=m.vel;m.vel=Pt.dmp(m.vel,want,want>m.vel?1.4:2.6,dt);accel=(m.vel-v0)/dt/(s.speed||1);   // speeds up gently, brakes a bit quicker
+      var nu=a.u+m.dir*m.vel*dt;
+      if(nu<lo||nu>hi){if(s.wrap)nu=m.dir>0?lo:hi;
+        else{nu=Math.max(lo,Math.min(hi,nu));m.vel=0;if(s.patrol||!seen){m.dir=-m.dir;m.wait=.6+Math.random()*1.2;}else m.wait=1.5+Math.random()*2;}}   // end of the track: turn round (a patrol may do it in view)
+      a.u=nu;m.face=Pt.dmp(m.face,m.dir,2.2,dt);m.gait+=dt*m.vel/(s.speed||1)*6.5;}
+    a.v=groundAt(s,a.u);var x=r[0]+r[2]*a.u,y=r[1]+r[3]*a.v,face=m?(m.face==null?m.dir:m.face):(s.face||1),fd=face<0?-1:1,pitch=0,spd=m&&m.vel!=null?m.vel/(s.speed||1):0;
+    if(s.ground||s.ridge){var d=.012,sl=(groundAt(s,a.u+d)-groundAt(s,a.u-d))*r[3]/(2*d*r[2]);pitch=Math.atan(sl)*57.3*fd;}   // wheels follow the surface
     if(s.sway)pitch+=Math.sin(T*1.4)*4*(s.sway===1?1:s.sway);
-    if(s.trot&&a.mv&&a.mv.wait<=0&&!window.__life.frozen){var tp=T*6.5+a.nzo[0]*6;y-=w*.03*Math.abs(Math.sin(tp));pitch+=Math.sin(tp*2)*1.5;}   // a soft trotting bob so it walks rather than slides
-    if(s.bob)y-=w*.06*(1+Math.sin(T*1.75));
+    if(m&&live){pitch-=Math.max(-1,Math.min(1,accel))*3*fd*(s.bob?-1:1);                           // leans back as it pulls away (a drone dips its nose instead)
+      if(s.bob)pitch+=fd*Math.min(1,spd)*5;}                                                       // a drone banks into the way it flies
+    a.pitchS=a.pitchS==null||!live?pitch:Pt.dmp(a.pitchS,pitch,5,dt);pitch=a.pitchS;            // tilt follows through a spring, never snaps
+    if(s.trot&&m){var tp=m.gait+a.nzo[0]*6,k=Math.min(1,spd);y-=w*.03*k*Math.abs(Math.sin(tp));pitch+=Math.sin(tp*2)*1.5*k;}   // trotting bob in step with its speed
+    if(s.ridge&&!s.trot&&m){y-=w*.008*Math.min(1,spd)*(Math.sin((m.gait||0)*1.7)+.5*Math.sin((m.gait||0)*4.3+1));}   // a little suspension on rough ground
+    if(s.bob)y-=w*.05*(1+.7*Math.sin(T*1.75)+.3*Math.sin(T*.63+1));                              // hovering drifts on two slow rhythms
     if(y<-w*3||y>view.H+w*2)return;
     if(!a.aloft)view.world.shadow(x,y,w*.8,w*.12,.24);
     a.body.draw({x:x,y:y,w:w,face:face,pitch:pitch,anchorPitch:!!s.sway||!!a.aloft,bg:a.band,rect:r,feet:a.aloft?1:w*a.body.ar*.08,grass:s.grass||0,haze:a.band.haze||0,alpha:1,nzo:a.nzo,jig:[0,0]});}

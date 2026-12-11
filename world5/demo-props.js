@@ -1,7 +1,7 @@
 /* Demo only: shows two ways to hint at CS, neuro and robotics in the painted world.
    Off unless the address has ?demo=a (props on the animals) or ?demo=b (small objects in the world). */
 (function(){
-  var PAINT=window.__PROPS||{},live=['helmet','glasses','hardhat','neuron'].every(function(k){return PAINT[k];});
+  var PAINT=window.__PROPS||{},live=['helmet','glasses','hardhat'].every(function(k){return PAINT[k];});
   var m=(location.search.match(/demo=([ab])/)||[])[1];if(!m&&live)m='a';if(!m)return;   // props go live for everyone once all five painted pieces exist
   var NS='http://www.w3.org/2000/svg';
   var css=document.createElement('style');css.textContent=`
@@ -61,8 +61,7 @@
     var WEAR={
       penguin:[{p:'helmet',at:[.6,.25],region:'head',w:.92,grip:[.5,.55]}],                    // the round space helmet goes over its head, face in the window
       fox:[{p:'glasses',at:[.875,.33],region:'head',w:.24,grip:[.5,.42]}],                       // little round glasses on the eye
-      'polarbear-walk':[{p:'hardhat',at:[.84,.14],region:'head',w:.36,grip:[.5,.86]}],         // a hard hat on the crown, between the ears
-      hedgehog:[{p:'neuron',at:[.42,.16],region:null,w:.42,grip:[.5,.97],upright:true}]           // a neuron balloon tied to its back, floating upright
+      'polarbear-walk':[{p:'hardhat',at:[.84,.14],region:'head',w:.36,grip:[.5,.86]}]          // a hard hat on the crown, between the ears (the neuron balloon was dropped: it read as a germ)
     };
     var cache={},tries=0;
     var tryHook=setInterval(function(){

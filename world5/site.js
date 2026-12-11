@@ -69,7 +69,7 @@
     function onRidge3(u){for(var i=1;i<ridge3.length;i++){if(u<=ridge3[i][0]){var a=ridge3[i-1],b=ridge3[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}}return ridge3[ridge3.length-1][1];}
     life.add('polarbear-walk',M,[.6,1.08,.5,.5],{slope:onRidge3,depth:[.45,.6],u:.76,pois:[{u:.72,v:.505,act:'rest'},{u:.84,v:.49,act:'rest'},{u:.94,v:.54}]});
     life.add('penguin',M,[-.06,1.1,.6,.6],{oneWay:crestDir,slope:onCrest,depth:[.5,.6],u:.4,pois:[{u:.4,v:.585},{u:.45,v:.61,act:'rest'}]});life.add('penguin',M,[-.06,1.1,.6,.6],{oneWay:crestDir,slope:onCrest,depth:[.5,.6],u:.05,pois:[{u:.1,v:.565,act:'rest'},{u:.3,v:.55}]});
-    var tall=innerWidth<innerHeight*.9,trio=tall?[[.497,.697],[.524,.712],[.552,.702]]:[[.697,.613],[.722,.606],[.75,.6]];   // portrait screens only show the middle of the painting, so the trio sits in the valley there
+    var tall=innerWidth<innerHeight*.9,trio=tall?[[.47,.8],[.5,.806],[.532,.8]]:[[.697,.613],[.722,.606],[.75,.6]];   // portrait screens only show the middle of the painting, so the trio sits in the valley there
     life.sitter('penguin-sit',M,trio[0][0],trio[0][1],{dir:-1});life.sitter('polarbear-sit-cute',M,trio[1][0],trio[1][1],{dir:-1});life.sitter('seal-sit',M,trio[2][0],trio[2][1],{dir:-1});   // three friends sitting together just in front of the crest, right of the peak; the rover and walkers pass behind them
     life.flock(M,5);
     life.flyer(M,{size:.03});
