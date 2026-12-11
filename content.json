@@ -131,7 +131,7 @@
       "t": "Investigating Optimal Surgical Vision-Language Model Retrieval Infrastructure",
       "p": "A vision-language model answers surgical questions better when it first finds the right evidence.",
       "d": "I built the text and video retrieval pipelines, and a test that measures how much the evidence improves the answers.",
-      "r": "Second author on the manuscript.",
+      "r": "Second author on the manuscript, now under review.",
       "l": [
         [
           "GitHub",
@@ -616,7 +616,7 @@
       "t": "Retrieval-Augmented Vision-Language Models for Surgical Video",
       "p": "Vision-language models answering questions about surgical video tend to overclaim or fall back on generic medical knowledge.",
       "d": "I built text and video retrieval pipelines (embedding, vector search, metadata pairing) and a pipeline that splits paired surgical video and transcripts into event-level image, clip and transcript records. I evaluated each setting in three modes: no retrieval, retrieval without metadata, and full grounding, across several VLMs.",
-      "r": "Second author on the resulting manuscript.",
+      "r": "Second author on the resulting manuscript, now under review.",
       "l": [
         [
           "GitHub",

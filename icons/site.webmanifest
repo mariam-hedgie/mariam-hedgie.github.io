@@ -1,0 +1,11 @@
+{
+  "name": "Mariam",
+  "short_name": "Mariam",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ],
+  "theme_color": "#1D1D48",
+  "background_color": "#F4ECF8",
+  "display": "browser"
+}

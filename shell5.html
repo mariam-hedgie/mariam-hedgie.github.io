@@ -2,7 +2,7 @@
 <html lang="en" data-mode="dark">
 <head>
 %%WORLD_PRELOAD%%
-<link rel="icon" type="image/webp" href="%%FAVICON%%">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><!-- ICO, PNG and Apple icons: older browsers and low-end devices cannot show a WebP favicon -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mariam</title>
@@ -475,7 +475,7 @@ html.paused .pm img{animation:none}
 .rows>div.click:hover,.rows>div.click:focus-within,.role.click:hover,.role.click:focus-within{background:var(--glow)}
 .rows .pj-more,.role .pj-more{all:unset;position:absolute;inset:0;cursor:pointer;border-radius:12px}
 .rows .pj-more:focus-visible,.role .pj-more:focus-visible{outline:2.5px solid var(--text);outline-offset:2px}
-.rows>div.click dt::after,.role.click h3::after{content:" →";font-family:var(--font);font-size:.8em;color:var(--accent-ink);opacity:.55;transition:opacity .2s,margin .2s}
+.rows>div.click dt::after,.role.click h3::after{content:"\00a0→";font-family:var(--font);font-size:.8em;color:var(--accent-ink);opacity:.55;transition:opacity .2s,margin .2s}
 .rows>div.click:hover dt::after,.role.click:hover h3::after{opacity:1}
 .role.click{cursor:pointer}
 /* CV: the PDF itself, with download and open buttons */
@@ -627,7 +627,7 @@ html.dt-open{overflow:hidden}
 .feat,.tile,.rows>div.click,.role.click{cursor:pointer;transition:background-color .25s,transform .25s var(--ease),box-shadow .25s}
 .feat:hover,.tile:hover,.rows>div.click:hover,.role.click:hover{transform:translateY(-2px);background:color-mix(in srgb,#fff 42%,transparent);box-shadow:0 10px 26px -16px rgba(70,40,100,.35)}
 [data-mode="dark"] :is(.feat,.tile,.rows>div.click,.role.click):hover{background:rgba(255,255,255,.07);box-shadow:0 10px 26px -16px rgba(0,0,0,.6)}
-.feat h3::after,.tile h4::after{content:" →";font-family:var(--font);font-size:.8em;color:var(--accent-ink);opacity:.55;transition:opacity .2s}
+.feat h3::after,.tile h4::after{content:"\00a0→";font-family:var(--font);font-size:.8em;color:var(--accent-ink);opacity:.55;transition:opacity .2s}
 :is(.feat,.tile,.rows>div.click,.role.click):hover :is(h3,h4,dt)::after{opacity:1}
 .feat .more-hint{display:none}
 .rows>div:not(.click),.pub{cursor:default}
@@ -660,7 +660,7 @@ html.dt-open{overflow:hidden}
 .pd-rel{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pd-rk{width:100%;margin:0 0 2px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .rel{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;background:color-mix(in srgb,var(--bg) 60%,transparent);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);transition:transform .2s,background-color .2s}
-.rel::after{content:" →";margin-left:4px}
+.rel::after{content:"\00a0→";margin-left:4px}
 .rel:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--bg) 85%,transparent)}
 
 /* CV: two tabs, each an embedded PDF with its own download and new-tab icons */

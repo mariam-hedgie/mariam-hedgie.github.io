@@ -343,6 +343,7 @@ if NATURE:
 if PROPS:
     (out / 'props').mkdir(exist_ok=True)
     for v in PROPS.values(): shutil.copyfile(W5 / 'art' / v, out / v)
+for f in (ROOT / 'icons').glob('*'): shutil.copyfile(f, out / f.name)   # favicon.ico, PNG favicons, Apple and Android icons, manifest
 if (ROOT / 'posters').is_dir(): shutil.copytree(ROOT / 'posters', out / 'posters', dirs_exist_ok=True)
 (out / 'index.html').write_text(page); shutil.copyfile(ROOT / 'headshot.jpg', out / 'headshot.jpg')
 vis = re.sub(r'base64,[A-Za-z0-9+/=]+', '', page)
