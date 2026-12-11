@@ -119,9 +119,22 @@
     life.add('bunny',D,[.02,.98,.46,.64],{depth:[.42,.75],pois:mpois,u:.3,rest:true});life.add('pom',D,[.02,.98,.44,.6],{depth:[.42,.75],pois:mpois});
     life.add('persian',D,[.02,.98,.5,.64],{depth:[.42,.75],pois:mpois,u:.85,rest:true});
     life.add('alpaca',D,[.02,.98,.42,.46],{depth:[.42,.75],u:.2,pois:[{u:.3,v:.44,act:'rest'},{u:.7,v:.45,act:'rest'}]});
-    var tallM=innerWidth<innerHeight*.9;life.add('pony',D,tallM?[.49,.62,.74,.75]:[.02,.98,.44,.5],{depth:tallM?[.9,1.3]:[.42,.75],u:tallM?.6:.12,pois:tallM?[{u:.58,v:.745,act:'rest'},{u:.61,v:.745,act:'rest'}]:[{u:.12,v:.47,act:'rest'},{u:.5,v:.47,act:'rest'},{u:.9,v:.48,act:'rest'}]});life.add('elephant',D,tallM?[.49,.62,.74,.75]:[.02,.98,.43,.47],{depth:tallM?[.9,1.3]:[.42,.75],u:tallM?.51:.86,pois:tallM?[{u:.5,v:.745,act:'rest'},{u:.54,v:.745,act:'rest'}]:[{u:.35,v:.45,act:'rest'},{u:.86,v:.46,act:'rest'}]});
-    // phones: the cards fill the width, so the pony and elephant walk the open strip just above the footer
-    function fitPE(){if(!tallM)return;var f=document.querySelector('footer');if(!f)return;var d=document.documentElement.scrollHeight-(f.getBoundingClientRect().top+scrollY),r=view.rect(D),v=1-(d+10)/r[3];if(!(v>.5&&v<.98))return;life.cast.forEach(function(a){if(a.sp!=='pony'&&a.sp!=='elephant')return;a.area[2]=v-.003;a.area[3]=v+.003;(a.pois||[]).forEach(function(q){q.v=v;});if(Math.abs(a.v-v)>.002){a.v=a.tv=v;}});}
+    // pony and elephant: stay where the cards don't cover them. Wide screens: the pony keeps to the open margin left of the Home cards, the elephant to the right.
+    // Phones, tablets and any screen without room beside the cards: the open strip just above the footer (clear of the robot arm).
+    var PE={pony:{size:.066,side:{area:[.02,.98,.44,.5],v:[.47,.48]},strip:{u:[.58,.61],u0:.6}},elephant:{size:.088,side:{area:[.02,.98,.43,.47],v:[.45,.46]},strip:{u:[.5,.54],u0:.51}}};
+    life.add('pony',D,[.02,.98,.44,.5],{depth:[.42,.75],u:.12,pois:[{u:.12,v:.47,act:'rest'},{u:.9,v:.48,act:'rest'}]});life.add('elephant',D,[.02,.98,.43,.47],{depth:[.42,.75],u:.86,pois:[{u:.86,v:.46,act:'rest'},{u:.14,v:.45,act:'rest'}]});
+    function fitPE(){var c=document.getElementById('home-skills'),f=document.querySelector('footer');if(!c||!f)return;var r=view.rect(D);if(!r||!(r[2]>0))return;
+      var cb=c.getBoundingClientRect(),W=innerWidth,gap=Math.min(cb.left,W-cb.right),ew=r[2]/(r[4]||1)*PE.elephant.size*.85,side=innerWidth>=innerHeight*.9&&gap>=ew+28;
+      var d=document.documentElement.scrollHeight-(f.getBoundingClientRect().top+scrollY),sv=1-(d+10)/r[3];if(!side&&!(sv>.5&&sv<.98))return;
+      var U=function(x){return (x-r[0])/r[2];};
+      life.cast.forEach(function(a){var P=PE[a.sp];if(!P)return;var mode=side?'side':'strip',area,depth,pois;
+        if(side){var hw=r[2]/(r[4]||1)*P.size*.45,xl=Math.max(hw+12,cb.left/2),xr=Math.min(W-hw-12,W-(W-cb.right)/2),L={u:U(xl),v:P.side.v[0],act:'rest'},R={u:U(xr),v:P.side.v[1],act:'rest'};
+          area=a.sp==='pony'?[.02,U(cb.left-hw),P.side.area[2],P.side.area[3]]:[U(cb.right+hw),.98,P.side.area[2],P.side.area[3]];depth=[.42,.75];pois=[a.sp==='pony'?L:R];}
+        else{area=[.49,.62,sv-.003,sv+.003];depth=[.9,1.3];pois=P.strip.u.map(function(u){return {u:u,v:sv,act:'rest'};});}
+        var same=a.peMode===mode&&a.pois&&a.pois.length===pois.length&&a.pois.every(function(q,k){return Math.abs(q.u-pois[k].u)<.004&&Math.abs(q.v-pois[k].v)<.002;});if(same)return;
+        if(a.visit&&a.visit.point)a.visit.point.taken=null;a.visit=null;a.area=area;a.depth=depth;a.pois=pois;a.lastDest=null;
+        if(a.peMode!==mode||a.u<area[0]||a.u>area[1]){a.u=mode==='side'?pois[0].u:P.strip.u0;a.v=a.tv=pois[0].v;}else if(mode==='strip'){a.v=a.tv=sv;}
+        a.peMode=mode;});}
     fitPE();addEventListener('resize',fitPE);addEventListener('mh-view',function(){setTimeout(fitPE,60);});
     life.add('bunny',F,[.02,.98,.78,.88],{depth:[.72,.9],pois:fpois,u:.55});
     life.sitter('bunny2',D,.3,.57,{dir:1,lim:[.22,.4]});
