@@ -12,10 +12,11 @@
 <meta property="og:description" content="Computer vision and machine learning for surgical robotics and neuroengineering. BME and CS at Johns Hopkins.">
 <meta property="og:image" content="og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1D1D48">
+<meta name="theme-color" content="#D4DDF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1D48" media="(prefers-color-scheme: dark)">
 <script>
-(function(){var m='dark';try{m=localStorage.getItem('mh-theme')||'dark'}catch(e){}
-var d=m==='dark'||(m!=='light'&&m==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+(function(){var m='system';try{m=localStorage.getItem('mh-theme')||'system'}catch(e){}
+var d=m==='dark'||(m!=='light'&&!window.matchMedia('(prefers-color-scheme: light)').matches);
 document.documentElement.setAttribute('data-mode',d?'dark':'light');document.documentElement.setAttribute('data-pref',m);
 if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('paused');})();
 </script>
@@ -698,11 +699,11 @@ html.dt-open{overflow:hidden}
 %%DRAWER%%
 <script>
 (function(){
-  var root=document.documentElement, mq=window.matchMedia('(prefers-color-scheme: dark)');
-  function apply(pref){var d=pref==='dark'||(pref!=='light'&&mq.matches);root.setAttribute('data-mode',d?'dark':'light');root.setAttribute('data-pref',pref);
+  var root=document.documentElement, mq=window.matchMedia('(prefers-color-scheme: light)');
+  function apply(pref){var d=pref==='dark'||(pref!=='light'&&!mq.matches);root.setAttribute('data-mode',d?'dark':'light');root.setAttribute('data-pref',pref);
     var tb=document.getElementById('theme');if(tb){tb.setAttribute('aria-pressed',String(d));tb.dataset.tip=d?'Day':'Night';tb.setAttribute('aria-label',d?'Switch to day mode':'Switch to night mode');}
     window.dispatchEvent(new Event('mh-theme'));}
-  apply(root.getAttribute('data-pref')||'dark');
+  apply(root.getAttribute('data-pref')||'system');
   document.getElementById('theme').addEventListener('click',function(){var n=root.getAttribute('data-mode')==='dark'?'light':'dark';apply(n);try{localStorage.setItem('mh-theme',n)}catch(e){}});
   if(mq.addEventListener) mq.addEventListener('change',function(){apply(root.getAttribute('data-pref')||'system');});
 

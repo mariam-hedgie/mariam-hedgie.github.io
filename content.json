@@ -720,7 +720,7 @@
     "Johns Hopkins Mars Rover Team": {
       "t": "President and Software Engineer, Johns Hopkins Mars Rover Team",
       "p": "The team builds a rover for the University Rover Challenge that must localize itself, drive to GPS targets and type on a keyboard with its arm without human help.",
-      "d": "As president I lead the team and coordinate software across subteams. I built software for autonomous navigation in ROS 2 and wrote work plans for the autonomous navigation subteam. I also trained the YOLOv8 keyboard-key detector for the arm's typing task.",
+      "d": "As president I lead the team and coordinate software across subteams. I built software for autonomous navigation in ROS 2 and wrote work plans for the autonomous navigation subteam. I also trained the YOLOv8 keyboard-key detector for the arm's autonomous typing task.",
       "r": "Autonomous navigation software tested in simulation, and a keyboard-key detector that works on the competition keyboard.",
       "l": [
         [
