@@ -78,9 +78,14 @@
       if(cur&&cur!==hv){cur.hidden=true;hv.hidden=false;}var y=scrollY;HR=Math.max(0,document.documentElement.scrollHeight-innerHeight);
       if(cur&&cur!==hv){hv.hidden=true;cur.hidden=false;if(scrollY!==y)scrollTo(0,y);}return HR;}   /* Home's scroll length at this window size, read in one layout pass */
     addEventListener('resize',function(){HR=null;});addEventListener('mh-view',function(){HR=null;});
+    /* Every page scrolls as far as Home: a shorter page gets empty space at its end, so its scroll reaches the meadow and the footer lands there, as on Home */
+    function fitLength(){var hv=document.getElementById('v-home'),cur=document.querySelector('[id^="v-"]:not([hidden])');if(!cur)return;
+      if(cur===hv){if(cur.style.paddingBottom)cur.style.paddingBottom='';return;}
+      var pad=parseFloat(cur.style.paddingBottom)||0,natural=document.documentElement.scrollHeight-innerHeight-pad,want=Math.max(0,Math.round(homeRange()-natural));
+      if(Math.abs(want-pad)>1)cur.style.paddingBottom=want?want+'px':'';}
     size();var last=performance.now();
     function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;paused=root.classList.contains('paused')||root.classList.contains('modal')||document.hidden;life.frozen=paused;if(paused)dt=0;night=root.getAttribute('data-mode')==='dark'?1:0;if(paused)nightT=night;{
-        var sy=scrollY,previousWY=WY;
+        var sy=scrollY,previousWY=WY;fitLength();
         var scrollRange=Math.max(document.documentElement.scrollHeight-H,homeRange());   /* every page moves the scenery at Home's pace, so short pages don't race */
         var target=scrollRange>10?Painted.clamp(sy/scrollRange,0,1):0,camDt=Math.min(.05,(now-(view.camT||now))/1000);view.camT=now;
         CAM=CAM==null||LOCK||matchMedia('(prefers-reduced-motion: reduce)').matches?target:Painted.dmp(CAM,target,7,camDt);   // the view glides after the page a little, as one piece
@@ -130,13 +135,14 @@
       var U=function(x){return (x-r[0])/r[2];};
       life.cast.forEach(function(a){var P=PE[a.sp];if(!P)return;var mode=side?'side':'strip',area,depth,pois;
         if(side){var hw=r[2]/(r[4]||1)*P.size*.45,xl=Math.max(hw+12,cb.left/2),xr=Math.min(W-hw-12,W-(W-cb.right)/2),L={u:U(xl),v:P.side.v[0],act:'rest'},R={u:U(xr),v:P.side.v[1],act:'rest'};
-          area=a.sp==='pony'?[.02,U(cb.left-hw),P.side.area[2],P.side.area[3]]:[U(cb.right+hw),.98,P.side.area[2],P.side.area[3]];depth=[.42,.75];pois=[a.sp==='pony'?L:R];}
+          area=a.sp==='pony'?[Math.max(.02,U(hw+14)),U(cb.left-hw),P.side.area[2],P.side.area[3]]:[U(cb.right+hw),Math.min(.98,U(W-hw-14)),P.side.area[2],P.side.area[3]];/* kept inside the screen edge, so never half cut off */depth=[.42,.75];pois=[a.sp==='pony'?L:R];}
         else{area=[.49,.62,sv-.003,sv+.003];depth=[.9,1.3];pois=P.strip.u.map(function(u){return {u:u,v:sv,act:'rest'};});}
         var same=a.peMode===mode&&a.pois&&a.pois.length===pois.length&&a.pois.every(function(q,k){return Math.abs(q.u-pois[k].u)<.004&&Math.abs(q.v-pois[k].v)<.002;});if(same)return;
         if(a.visit&&a.visit.point)a.visit.point.taken=null;a.visit=null;a.area=area;a.depth=depth;a.pois=pois;a.lastDest=null;
         if(a.peMode!==mode||a.u<area[0]||a.u>area[1]){a.u=mode==='side'?pois[0].u:P.strip.u0;a.v=a.tv=pois[0].v;}else if(mode==='strip'){a.v=a.tv=sv;}
-        a.peMode=mode;});}
-    fitPE();addEventListener('resize',fitPE);addEventListener('mh-view',function(){setTimeout(fitPE,60);});
+        a.peMode=mode;});
+      if(innerWidth<innerHeight*.9&&sv>.5&&sv<.98)life.cast.forEach(function(a){if(a.kind==='thing'&&a.s&&(a.sp==='robot-arm'||a.sp==='signal-flower'))a.s.fy=sv+(a.sp==='signal-flower'?.004:0);});}   // phones: the robot arm and its flower stand on the same open strip above the footer
+    fitPE();setTimeout(fitPE,1500);addEventListener('resize',fitPE);addEventListener('mh-view',function(){setTimeout(fitPE,60);});
     life.add('bunny',F,[.02,.98,.78,.88],{depth:[.72,.9],pois:fpois,u:.55});
     life.sitter('bunny2',D,(innerWidth>=innerHeight*.9)?.92:.3,(innerWidth>=innerHeight*.9)?.735:.57,{dir:-1,lim:(innerWidth>=innerHeight*.9)?[.9,.95]:[.22,.4]});   // wide screens: in the lavender right of the Home cards, in front of the walkers' path so it never blocks them
     life.add('hedgehog',D,[.02,.98,.56,.66],{depth:[.42,.66],pois:[{u:.35,v:.62},{u:.5,v:.64},{u:.66,v:.6}]});
