@@ -231,7 +231,7 @@
       "a": "imaging",
       "t": "OpenCBCT Planner: an offline viewer and implant planner for dental CBCT scans",
       "p": "My mom is a dentist, and her imaging software won't export implant plans.",
-      "d": "I built a free, open-source planner that runs in the browser with no network access, so scans never leave the computer. It traces the nerve canal, checks implant clearance as you plan and exports the plan.",
+      "d": "I created and built this free, open-source planner (MIT License). It runs in the browser with no network access, so scans never leave the computer. It traces the nerve canal, checks implant clearance as you plan and exports the plan.",
       "r": "On 37 real scans from three scanner brands, every scan loaded and coordinates matched expert annotations at 58 of 58 sites. Not a medical device.",
       "l": [
         [
@@ -243,6 +243,11 @@
           "GitHub",
           "https://github.com/mariam-hedgie/opencbct-planner",
           "github-logo"
+        ],
+        [
+          "MIT License",
+          "https://github.com/mariam-hedgie/opencbct-planner/blob/main/LICENSE",
+          "scales"
         ]
       ]
     },
