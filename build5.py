@@ -202,7 +202,7 @@ for kind, title, key, yr in BOOK:
     toc[kind] += f'<button type="button" data-go="w-{key}"><span>{esc(curl(title))}</span><span>{yr}</span></button>'
     body += f'<h2 class="piece" id="w-{key}">{esc(curl(title))}</h2><p class="kind">{kind}, {yr}</p>'
     for p in paras:
-        if kind == 'Poem': body += '<p class="st">' + esc(curl('\n'.join(l.strip() for l in p.split('\n')))) + '</p>'
+        if kind == 'Poem': body += '<p class="st">' + ''.join(f'<span class="ln">{esc(curl(l.strip()))}</span>' for l in p.split('\n') if l.strip()) + '</p>'   # one element per line, so a line that wraps gets a hanging indent
         else: body += '<p>' + esc(curl(' '.join(p.split()))) + '</p>'
 book = f'''<div class="bookwrap"><div class="book closed" id="book" tabindex="0" role="group" aria-label="Book of essays and poems. Use the left and right arrow keys to turn pages."><div class="book-in">
 <div class="flow"><div class="cover"><h2>Essays and poems</h2><p class="kind">Written outside the lab, 2024 to 2026.</p></div>
