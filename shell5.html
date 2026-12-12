@@ -109,7 +109,7 @@ main{position:relative;z-index:2}
 .tile .th{width:64px;height:64px;flex:none;border-radius:16px;background-size:cover;background-position:center}.tile .th.fig{background-color:#fff}
 .tile .ts{margin:1px 0 0;font-size:16px;line-height:1.35;color:var(--text)}.tile h4{margin:0;font:600 17px/1.2 var(--head);transition:color .2s}.tile .tr{margin:2px 0 0;font-size:15.5px;line-height:1.4;color:var(--muted)}.tile .tk{font-size:14px;font-style:italic;color:var(--muted)}
 .tile .pj-more{all:unset;position:absolute;inset:0;cursor:pointer;border-radius:18px}.tile .pj-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tile .tl{position:relative;z-index:1;display:flex;gap:2px;margin-left:auto}.ti{display:grid;place-items:center;width:44px;height:44px;color:var(--muted);font-size:18.5px;border-radius:50%}.ti:hover{color:var(--accent);background:var(--glow)}
+.tile .tf{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:2px}.tile .tags{position:relative;z-index:1;gap:6px}.tile .tag{height:28px;padding:0 11px;font-size:14.5px}.ti{display:grid;place-items:center;width:44px;height:44px;color:var(--muted);font-size:18.5px;border-radius:50%}.ti:hover{color:var(--accent);background:var(--glow)}
 .drawer{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(580px,100vw);max-width:100vw;border:0;padding:22px 36px 40px;background:var(--bg);color:var(--text);overflow-y:auto;}
 .drawer::backdrop{background:rgba(46,24,58,.42)}
 .d-close{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:600;color:var(--muted);min-height:44px;padding:0 16px;border-radius:999px;background:var(--surface);margin-bottom:22px}.d-close:hover{color:var(--accent);background:var(--glow)}
@@ -124,9 +124,9 @@ main{position:relative;z-index:2}
 }
 @media (max-width:500px){
   .feat{row-gap:5px}.feat .kick{font-size:13.5px}.feat .trio p.res{font-size:15.5px}.feat .tags{margin-top:3px}
-  .tile{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;padding-inline:3px}
-  .tile .th{width:52px;height:52px}.tile .tl{flex-direction:column}
-  .tile:not(:has(.th)){grid-template-columns:minmax(0,1fr) auto}
+  .tile{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding-inline:3px}
+  .tile .th{width:52px;height:52px}
+  .tile:not(:has(.th)){grid-template-columns:minmax(0,1fr)}
 }
 
 .paper{padding:18px 0}.paper h3{font-size:clamp(20px,1.89vw,23px);line-height:1.15}.paper .meta{color:var(--muted);font-size:17px;font-style:italic;margin:5px 0 10px}

@@ -123,8 +123,8 @@ def thumb(p, cls='th'):
 def row(i, p):
     wip = esc(p['y'])
     return (f'<li class="tile">{thumb(p)}'
-            f'<span><h4>{esc(p["n"])}</h4><p class="ts">{esc(p["s"])}</p><p class="tr">{esc(p["r"])}</p><span class="tk">{wip}</span></span>'
-            f'<button type="button" class="pj-more" data-pj="{i}" aria-haspopup="dialog" aria-label="View {esc(p["s"])} details"></button><span class="tl">{ticon(p["l"])}</span></li>')
+            f'<span><h4>{esc(p["n"])}</h4><p class="ts">{esc(p["s"])}</p><p class="tr">{esc(p["r"])}</p><span class="tf"><span class="tk">{wip}</span>{tags(p["l"])}</span></span>'
+            f'<button type="button" class="pj-more" data-pj="{i}" aria-haspopup="dialog" aria-label="View {esc(p["s"])} details"></button></li>')
 def detail(i, p):
     return f'<div class="pd" data-pj="{i}" hidden>{thumb(p, "pd-img")}<p class="kick">{kicker(p)}</p><h2 class="pd-t" tabindex="-1">{esc(p["t"])}</h2>{trio(p)}{tags(p["l"], True)}</div>'
 def paper(p): return f'<article class="paper"><h3>{esc(p["t"])}</h3><p class="meta">{esc(p["m"])}</p>{tags(p["l"])}</article>'
