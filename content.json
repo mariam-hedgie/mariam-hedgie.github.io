@@ -147,7 +147,7 @@
       "t": "Optimization and Generalizability of Parameter Selection in Phase-Dependent Stimulation Algorithms",
       "p": "Brain stimulation for Parkinson's works best when it is timed to a brain rhythm, and the timing depends on many settings.",
       "d": "I swept filter, model-order and bandwidth settings in MATLAB and compared two phase-detection methods on patient ECoG recordings.",
-      "r": "Second author. Under review at Neuromodulation: Technology at the Neural Interface.",
+      "r": "Second author. Under review at Biomedical Engineering Advances.",
       "l": []
     },
     {
@@ -401,7 +401,7 @@
     },
     {
       "t": "Optimization and Generalizability of Parameter Selection in Phase-Dependent Stimulation Algorithms",
-      "m": "Second author. Under review at Neuromodulation: Technology at the Neural Interface, 2026.",
+      "m": "Second author. Under review at Biomedical Engineering Advances, 2026.",
       "l": [
         [
           "GitHub",
@@ -618,7 +618,7 @@
       "t": "Closed-Loop, Phase-Dependent Brain Stimulation for Parkinson's Disease",
       "p": "Phase-dependent stimulation must hit a precise point in a brain rhythm, and each patient normally needs a baseline recording before it can start.",
       "d": "I designed and built a similarity-analysis pipeline that trains the autoregressive phase-prediction model on other patients' ECoG and on synthetic signals, and swept filter, model-order and bandwidth settings for Hilbert and oscillator-based phase detection in MATLAB. I also analyze how stimulation changes multiple motor metrics at once and am now measuring phase-targeting accuracy during beta bursts.",
-      "r": "Cross-subject training kept over 90% overlap in stimulation phase distributions in the beta band (81 to 85% in theta), and synthetic signals kept 85 to 95%. Second author on a manuscript under review at Neuromodulation: Technology at the Neural Interface.",
+      "r": "Cross-subject training kept over 90% overlap in stimulation phase distributions in the beta band (81 to 85% in theta), and synthetic signals kept 85 to 95%. Second author on a manuscript under review at Biomedical Engineering Advances.",
       "l": [
         [
           "Similarity analysis",
